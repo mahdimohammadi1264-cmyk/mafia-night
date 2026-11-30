@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mafia Night</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header><div class="seal">MN</div><div><small>ONLINE SOCIAL DEDUCTION</small><h1>MAFIA <b>NIGHT</b></h1></div><span class="status">نسخه آزمایشی</span></header>
+<section class="intro"><small>شب از راه می‌رسد...</small><h2>به شهر بی‌اعتماد خوش آمدی</h2><p>یک اتاق بساز یا با کد دعوت دوستانت وارد بازی شو.</p></section>
+<section class="panel"><h3>ورود به بازی</h3><label for="nickname">نام بازیکن</label><input id="nickname" maxlength="20" placeholder="نام نمایشی خود را وارد کن"><button id="create" class="gold">ساخت اتاق آزمایشی</button><div class="join"><input id="roomCode" maxlength="6" placeholder="کد اتاق"><button id="join">ورود</button></div><p id="message">این نسخه فعلاً نمایشی و روی همین دستگاه است.</p></section>
+<section class="panel hidden" id="lobby"><div class="lobbyhead"><h3>کد اتاق: <span id="codeLabel"></span></h3><button id="copy">کپی کد</button></div><div class="table"><div class="center">MAFIA<br>NIGHT</div><div id="players"></div></div><p id="count"></p><button id="addDemo">افزودن بازیکن آزمایشی</button></section>
+<footer>MAFIA NIGHT • WEB TEST 0.1</footer></main><script src="app.js"></script>
+</body></html>
