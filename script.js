@@ -187,4 +187,4 @@ function resetGame() {
 
     renderPlayers();
     showStatus("بازی از نو آماده شد.");
-}
+        }
