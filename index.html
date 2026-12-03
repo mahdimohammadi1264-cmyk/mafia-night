@@ -1,79 +1,98 @@
 
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111015">
-  <title>Mafia Night</title>
+<!-- ================================
+     MAFIA NIGHT GAME TABLE
+================================ -->
 
-  <link rel="stylesheet" href="style.css">
+<section class="game">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
+  <div class="game-table">
 
-<body>
+    <!-- Main wooden table -->
+    <div class="table-surface">
 
-  <header class="header">
-    <h1>MAFIA <span>NIGHT</span></h1>
-    <p>شهر در تاریکی فرو رفته است...</p>
-  </header>
+      <!-- Center of table -->
+      <div class="table-center">
 
-  <main>
+        <!-- Decorative gun -->
+        <div class="gun-icon">
 
-    <section id="lobby" class="panel">
-      <h2>ورود به بازی</h2>
+          <svg
+            viewBox="0 0 120 70"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Mafia Night game symbol"
+          >
 
-      <input
-        id="playerName"
-        type="text"
-        placeholder="نام بازیکن"
-        maxlength="20"
-        autocomplete="off"
-      >
+            <defs>
+              <linearGradient
+                id="gunMetal"
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
+                <stop offset="0%" stop-color="#f0d7a5"/>
+                <stop offset="50%" stop-color="#c7a66e"/>
+                <stop offset="100%" stop-color="#80613a"/>
+              </linearGradient>
+            </defs>
 
-      <button id="joinBtn" type="button">
-        ورود به میز بازی
-      </button>
+            <path
+              d="M12 19 H91 L105 25 H114 V34 H91
+                 L82 39 H57 L51 53 H38 L34 39
+                 H22 L18 31 H12 Z"
+              fill="url(#gunMetal)"
+              stroke="#f0d7a5"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
 
-      <p id="message"></p>
-    </section>
+            <path
+              d="M22 39 L48 39 L44 58 L31 58 Z"
+              fill="#80613a"
+              stroke="#c7a66e"
+              stroke-width="2"
+            />
 
-    <section class="game">
-      <div class="game-table">
+            <path
+              d="M15 25 H91"
+              stroke="#f4dfb8"
+              stroke-width="2"
+            />
 
-        <div class="table-center">
-          <h2>MAFIA</h2>
-          <p>NIGHT</p>
+            <circle
+              cx="28"
+              cy="29"
+              r="3"
+              fill="#38291b"
+            />
+
+          </svg>
+
         </div>
 
-        <div id="players"></div>
+        <!-- Game title -->
+        <h2>MAFIA</h2>
+
+        <p>NIGHT</p>
+
+        <!-- Gold divider -->
+        <div class="table-divider"></div>
+
+        <!-- Subtitle -->
+        <span class="table-subtitle">
+          THE GAME BEGINS
+        </span>
 
       </div>
-    </section>
 
-    <section class="panel">
-      <h2 id="phase">مرحله: انتظار</h2>
+    </div>
 
-      <button id="nightBtn" type="button">
-        شروع شب
-      </button>
+    <!-- Dynamic player positions -->
+    <div id="players"></div>
 
-      <button id="dayBtn" type="button">
-        شروع روز
-      </button>
-    </section>
+  </div>
 
-  </main>
+</section>
 
-  <footer>
-    <p>MAFIA NIGHT © 2026</p>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js"></script>
-
-</body>
-</html>
+<!-- END GAME TABLE -->
