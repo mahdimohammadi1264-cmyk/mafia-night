@@ -2,6 +2,8 @@
 const SUPABASE_URL = "https://gqpoxcoxnkeetdnsblfu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rRNG5_r8yDiaTcsF-E2yNA_RyGbOp4S";
 
+const OWNER_ID = "9dd8eda8-f35d-4b0c-8a1d-f2348725d804";
+
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -14,19 +16,208 @@ let roomCode = "";
 let roomId = null;
 let userId = null;
 let channel = null;
+let interfaceReady = false;
 
 const say = message => {
   const box = $("message");
   if (box) box.textContent = message;
 };
 
-const makeCode = () =>
-  Array.from(
+function setGameVisible(visible) {
+  const game = document.querySelector(".game");
+  const phasePanel = $("phase")?.closest(".panel");
+
+  if (game) game.hidden = !visible;
+  if (phasePanel) phasePanel.hidden = !visible;
+}
+
+function createAuthInterface() {
+  const lobby = $("lobby");
+
+  const authBox = document.createElement("div");
+  authBox.id = "authBox";
+
+  authBox.innerHTML = `
+    <h3>حساب کاربری Mafia Night</h3>
+
+    <input
+      id="authEmail"
+      type="email"
+      placeholder="ایمیل"
+      autocomplete="email"
+    >
+
+    <input
+      id="authPassword"
+      type="password"
+      placeholder="رمز عبور"
+      autocomplete="current-password"
+    >
+
+    <button id="loginBtn" type="button">
+      ورود به حساب
+    </button>
+
+    <button id="signupBtn" type="button">
+      ساخت حساب جدید
+    </button>
+
+    <button id="logoutBtn" type="button" hidden>
+      خروج از حساب
+    </button>
+
+    <p id="authMessage"></p>
+  `;
+
+  lobby.prepend(authBox);
+
+  $("loginBtn").addEventListener("click", login);
+  $("signupBtn").addEventListener("click", signup);
+  $("logoutBtn").addEventListener("click", logout);
+}
+
+function authMessage(message) {
+  $("authMessage").textContent = message;
+}
+
+function getCredentials() {
+  return {
+    email: $("authEmail").value.trim(),
+    password: $("authPassword").value
+  };
+}
+
+async function login() {
+  const { email, password } = getCredentials();
+
+  if (!email || !password) {
+    authMessage("ایمیل و رمز عبور را وارد کنید.");
+    return;
+  }
+
+  try {
+    authMessage("در حال ورود...");
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    authMessage("ورود موفقیت‌آمیز بود.");
+
+  } catch (error) {
+    authMessage("خطا در ورود: " + error.message);
+  }
+}
+
+async function signup() {
+  const { email, password } = getCredentials();
+
+  if (!email || !password) {
+    authMessage("ایمیل و رمز عبور را وارد کنید.");
+    return;
+  }
+
+  if (password.length < 8) {
+    authMessage("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+    return;
+  }
+
+  try {
+    authMessage("در حال ساخت حساب...");
+
+    const { data, error } = await db.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      authMessage("حساب ساخته شد و وارد شدید.");
+    } else {
+      authMessage(
+        "حساب ساخته شد. وضعیت تأیید ایمیل و تنظیمات Auth را بررسی کنید."
+      );
+    }
+
+  } catch (error) {
+    authMessage("خطا در ثبت‌نام: " + error.message);
+  }
+}
+
+async function logout() {
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    userId = null;
+    roomId = null;
+    roomCode = "";
+    players = [];
+
+    if (channel) {
+      await db.removeChannel(channel);
+      channel = null;
+    }
+
+    $("players").innerHTML = "";
+    $("roomInfo").textContent = "کد اتاق: هنوز ساخته نشده";
+
+    authMessage("از حساب خارج شدید.");
+
+  } catch (error) {
+    authMessage("خطا در خروج: " + error.message);
+  }
+}
+
+function updateAuthInterface(user) {
+  const loggedIn = Boolean(user);
+
+  $("authEmail").disabled = loggedIn;
+  $("authPassword").hidden = loggedIn;
+
+  $("loginBtn").hidden = loggedIn;
+  $("signupBtn").hidden = loggedIn;
+  $("logoutBtn").hidden = !loggedIn;
+
+  setGameVisible(loggedIn);
+
+  if (loggedIn) {
+    userId = user.id;
+
+    const isOwner = userId === OWNER_ID;
+
+    authMessage(
+      isOwner
+        ? "خوش آمدید، مالک اصلی Mafia Night."
+        : "با موفقیت وارد حساب خود شدید."
+    );
+
+    if (!interfaceReady) {
+      setupInterface();
+      interfaceReady = true;
+    }
+
+    say("آماده ورود به بازی هستید.");
+
+  } else {
+    userId = null;
+    authMessage("برای ورود به بازی ابتدا وارد حساب شوید.");
+  }
+}
+
+function makeCode() {
+  return Array.from(
     { length: 6 },
     () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[
       Math.floor(Math.random() * 32)
     ]
   ).join("");
+}
 
 function setupInterface() {
   const oldButton = $("joinBtn");
@@ -67,31 +258,13 @@ function setupInterface() {
   $("joinRoomBtn").addEventListener("click", joinRoom);
 }
 
-async function initialize() {
-  try {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session) {
-      userId = data.session.user.id;
-    } else {
-      const result = await db.auth.signInAnonymously();
-
-      if (result.error) throw result.error;
-
-      userId = result.data.user.id;
-    }
-
-    setupInterface();
-    say("آماده ورود به بازی هستید.");
-  } catch (error) {
-    say("خطا در اتصال: " + error.message);
-  }
-}
-
 async function createRoom() {
   const name = $("playerName").value.trim();
+
+  if (!userId) {
+    say("ابتدا وارد حساب شوید.");
+    return;
+  }
 
   if (!name) {
     say("ابتدا نام بازیکن را وارد کنید.");
@@ -143,6 +316,11 @@ async function createRoom() {
 async function joinRoom() {
   const name = $("playerName").value.trim();
   const code = $("roomCode").value.trim().toUpperCase();
+
+  if (!userId) {
+    say("ابتدا وارد حساب شوید.");
+    return;
+  }
 
   if (!name || !code) {
     say("نام و کد اتاق را وارد کنید.");
@@ -218,8 +396,9 @@ function renderPlayers() {
 
   const total = Math.max(players.length, 1);
 
-  container.innerHTML = players.map((player, index) => {
-    const angle = 2 * Math.PI * index / total - Math.PI / 2;
+  const elements = players.map((player, index) => {
+    const angle =
+      2 * Math.PI * index / total - Math.PI / 2;
 
     const x = 50 + 43 * Math.cos(angle);
     const y = 50 + 43 * Math.sin(angle);
@@ -238,10 +417,11 @@ function renderPlayers() {
     name.textContent = player.nickname;
 
     person.append(seat, name);
-    container.appendChild(person);
 
-    return person.outerHTML;
-  }).join("");
+    return person;
+  });
+
+  container.replaceChildren(...elements);
 
   $("count").textContent =
     "تعداد بازیکنان: " + players.length;
@@ -274,5 +454,26 @@ $("nightBtn").addEventListener("click", () => {
 $("dayBtn").addEventListener("click", () => {
   $("phase").textContent = "مرحله: روز";
 });
+
+async function initialize() {
+  try {
+    createAuthInterface();
+
+    setGameVisible(false);
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    updateAuthInterface(data.session?.user || null);
+
+    db.auth.onAuthStateChange((event, session) => {
+      updateAuthInterface(session?.user || null);
+    });
+
+  } catch (error) {
+    authMessage("خطا در اتصال: " + error.message);
+  }
+}
 
 initialize();
