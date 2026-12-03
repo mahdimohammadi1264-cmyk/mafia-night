@@ -1,227 +1,145 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-
-:root {
-  color-scheme: dark;
-  --gold: #c7a66e;
-  --gold2: #80613a;
-  --panel: #19171d;
-  --line: #39333c;
-  --muted: #aaa2a9;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-[hidden],
-.hidden {
-  display: none !important;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 35%, #39252d 0, transparent 48%),
-    radial-gradient(ellipse at 50% -15%, #40313a 0, #17141a 43%, #09080b 78%);
-  color: #f5f0e8;
-  font-family: Vazirmatn, Tahoma, sans-serif;
-}
-
-.header {
-  text-align: center;
-  padding: 28px 14px 20px;
-  border-bottom: 1px solid var(--line);
-}
-
-.header h1 {
-  font-size: clamp(24px, 5vw, 34px);
-  letter-spacing: 4px;
-  margin: 0;
-  color: #f5f0e8;
-}
-
-.header h1 span {
-  color: var(--gold);
-}
-
-.header p {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 8px 0 0;
-}
-
-main {
-  width: min(760px, 92%);
-  margin: auto;
-  padding: 18px 0 30px;
-}
-
-.panel {
-  background: linear-gradient(145deg, #201d25, #151319);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 22px;
-  margin: 14px 0;
-  box-shadow: 0 16px 42px #0005;
-}
-
-.panel h2 {
-  margin: 0 0 16px;
-  font-size: 18px;
-}
-
-input {
-  font: inherit;
-  background: #0d0c11;
-  border: 1px solid #49414b;
-  border-radius: 11px;
-  padding: 13px;
-  color: white;
-  width: 100%;
-  margin-bottom: 11px;
-  outline: none;
-  position: relative;
-  z-index: 2;
-  pointer-events: auto;
-  user-select: text;
-  -webkit-user-select: text;
-  touch-action: manipulation;
-}
-
-input:focus {
-  border-color: var(--gold);
-}
-
-button {
-  font: inherit;
-  background: #2b2730;
-  color: white;
-  border: 1px solid #65543c;
-  border-radius: 11px;
-  padding: 12px 16px;
-  cursor: pointer;
-  position: relative;
-  z-index: 2;
-  pointer-events: auto;
-  touch-action: manipulation;
-}
-
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-#joinBtn,
-#createRoomBtn,
-#authBox button {
-  width: 100%;
-  background: linear-gradient(110deg, #d4b77f, #b38c54);
-  color: #17120c;
-  border: 0;
-  font-weight: 800;
-}
-
-#message {
-  color: var(--gold);
-  font-size: 12px;
-  line-height: 1.8;
-  min-height: 20px;
-}
-
-#authBox {
-  margin-top: 16px;
-}
-
-#authBox input {
-  margin-top: 7px;
-}
-
-#roomCode {
-  text-align: center;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-}
-
-#joinRoomBtn {
-  width: 100%;
-  margin-top: 8px;
-}
-
-#roomInfo,
-#count {
-  color: var(--muted);
-  font-size: 12px;
-}
+/* ==============================
+   MAFIA NIGHT - GAME TABLE
+   ============================== */
 
 .game {
+  width: 100%;
   margin: 24px auto;
+  padding: 0;
 }
 
 .game-table {
   width: 100%;
   max-width: 560px;
-  height: clamp(340px, 90vw, 480px);
-  margin: auto;
+  height: clamp(350px, 90vw, 480px);
+  margin: 24px auto;
   position: relative;
   display: grid;
   place-items: center;
-  border-radius: 24px;
-  background:
-    radial-gradient(ellipse, #3a2028 0%, #171219 57%, #0c0a0e 100%);
-  border: 1px solid #3e3038;
-  box-shadow: 0 0 45px #a43e4b18, inset 0 0 45px #0008;
   overflow: hidden;
+  border-radius: 24px;
+
+  background:
+    radial-gradient(ellipse at center,
+      #39242b 0%,
+      #20151d 55%,
+      #0c0a0e 100%);
+
+  border: 1px solid #49343a;
+
+  box-shadow:
+    0 0 45px #a43e4b18,
+    inset 0 0 45px #000b;
 }
 
-.game-table::before {
+/* سطح اصلی میز */
+
+.table-surface {
+  width: 76%;
+  height: 66%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+
+  background:
+    radial-gradient(ellipse at 50% 40%,
+      #49352e 0%,
+      #30201f 55%,
+      #171116 100%);
+
+  border: 10px solid #705438;
+
+  box-shadow:
+    0 0 0 4px #21171c,
+    0 0 25px #c7a66e30,
+    inset 0 0 35px #000b,
+    inset 0 0 12px #c7a66e20;
+}
+
+/* حلقه داخلی میز */
+
+.table-surface::before {
   content: "";
   position: absolute;
-  width: 72%;
-  height: 65%;
+  inset: 12px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #49352e, #21191c 68%, #100e12);
-  border: 9px solid #59452e;
-  box-shadow:
-    0 0 0 3px #241b20,
-    0 0 35px #c5a46b18,
-    inset 0 0 35px #0009;
+  border: 1px solid #a98756;
+  box-shadow: inset 0 0 25px #0008;
+  pointer-events: none;
 }
 
+/* مرکز میز */
+
 .table-center {
-  width: clamp(126px, 32vw, 174px);
-  height: clamp(126px, 32vw, 174px);
+  width: 75%;
+  height: 75%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
   border-radius: 50%;
-  border: 2px solid var(--gold);
-  background: radial-gradient(#392d28, #171318);
+  border: 1px solid #c7a66e;
+
+  background:
+    radial-gradient(circle,
+      #392d28 0%,
+      #21191c 75%,
+      #151116 100%);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--gold);
-  font-weight: 800;
-  letter-spacing: 3px;
-  box-shadow: 0 0 34px #c5a46b22;
+
+  color: #c7a66e;
+
+  box-shadow:
+    0 0 30px #c5a46b22,
+    inset 0 0 25px #0009;
+
   z-index: 1;
 }
 
+/* گان مرکزی */
+
+.gun-icon {
+  font-size: 40px;
+  line-height: 1;
+  color: #d3b47c;
+  margin-bottom: 10px;
+  transform: rotate(-35deg);
+  filter: drop-shadow(0 3px 5px #000);
+}
+
+/* نوشته وسط میز */
+
 .table-center h2 {
-  font-size: 22px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 4px;
   margin: 0;
+  color: #e0c18a;
 }
 
 .table-center p {
-  font-size: 16px;
-  margin: 2px 0 0;
-  letter-spacing: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  margin: 3px 0;
   color: #c5b18c;
 }
+
+/* جایگاه بازیکنان */
 
 #players {
   position: absolute;
   inset: 0;
   z-index: 2;
+  pointer-events: none;
 }
 
 .person {
@@ -230,73 +148,104 @@ button:disabled {
   text-align: center;
   width: clamp(64px, 17vw, 90px);
   font-size: 11px;
+  z-index: 3;
+  pointer-events: auto;
 }
+
+/* صندلی */
 
 .seat {
   width: 38px;
   height: 38px;
-  border: 1px solid var(--gold);
+  border: 1px solid #c7a66e;
   border-radius: 50%;
+
   display: grid;
   place-items: center;
+
   margin: 0 auto 5px;
-  color: var(--gold);
-  background: #242129;
-  box-shadow: 0 3px 12px #0008;
+
+  color: #e1c28d;
+  background:
+    linear-gradient(145deg, #39303a, #17141b);
+
+  box-shadow:
+    0 3px 12px #0009,
+    inset 0 0 8px #c7a66e20;
 }
+
+/* میزبان */
 
 .seat.host {
-  background: #5b4528;
-  color: #fff;
+  background:
+    linear-gradient(145deg, #846438, #38291b);
+  color: #fff0cf;
+  border-color: #e4c28a;
+  box-shadow: 0 0 15px #c7a66e45;
 }
 
+/* نام بازیکن */
+
 .name {
-  background: #100f14e8;
-  border: 1px solid #55434a;
+  background: #100f14ed;
+  border: 1px solid #705438;
   border-radius: 6px;
   padding: 3px 5px;
+  color: #f5e8d2;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#phase {
-  color: var(--gold);
+/* بازیکن حذف شده */
+
+.person.dead {
+  opacity: .4;
+  filter: grayscale(1);
 }
 
-#nightBtn,
-#dayBtn {
-  min-width: 110px;
-  margin: 4px;
+/* بازیکن فعال */
+
+.person.active .seat {
+  border: 2px solid #e6c27d;
+  box-shadow: 0 0 18px #e6c27d80;
 }
 
-#nightBtn {
-  border-color: #9c414b;
-}
-
-#dayBtn {
-  border-color: #80613a;
-}
-
-footer {
-  text-align: center;
-  color: #777;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  padding: 20px;
-}
+/* موبایل */
 
 @media (max-width: 420px) {
-  main {
-    width: 94%;
-  }
 
-  .panel {
-    padding: 17px;
+  .game {
+    margin: 18px auto;
   }
 
   .game-table {
     height: 350px;
+    border-radius: 18px;
+  }
+
+  .table-surface {
+    width: 78%;
+    height: 62%;
+    border-width: 8px;
+  }
+
+  .table-center {
+    width: 76%;
+    height: 76%;
+  }
+
+  .gun-icon {
+    font-size: 32px;
+  }
+
+  .table-center h2 {
+    font-size: 17px;
+  }
+
+  .table-center p {
+    font-size: 13px;
   }
 
   .person {
