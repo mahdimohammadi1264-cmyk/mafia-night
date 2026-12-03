@@ -4,6 +4,9 @@ const SUPABASE_KEY = "sb_publishable_rRNG5_r8yDiaTcsF-E2yNA_RyGbOp4S";
 
 const OWNER_ID = "9dd8eda8-f35d-4b0c-8a1d-f2348725d804";
 
+const RECOVERY_URL =
+  "https://mahdimohammadi1264-cmyk.github.io/mafia-night/";
+
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -17,6 +20,7 @@ let roomId = null;
 let userId = null;
 let channel = null;
 let interfaceReady = false;
+let recoveryMode = false;
 
 const say = message => {
   const box = $("message");
@@ -31,8 +35,15 @@ function setGameVisible(visible) {
   if (phasePanel) phasePanel.hidden = !visible;
 }
 
+function authMessage(message) {
+  const box = $("authMessage");
+  if (box) box.textContent = message;
+}
+
 function createAuthInterface() {
   const lobby = $("lobby");
+
+  if (!lobby) throw new Error("بخش ورود پیدا نشد.");
 
   const authBox = document.createElement("div");
   authBox.id = "authBox";
@@ -62,9 +73,35 @@ function createAuthInterface() {
       ساخت حساب جدید
     </button>
 
+    <button id="forgotBtn" type="button">
+      فراموشی رمز عبور
+    </button>
+
     <button id="logoutBtn" type="button" hidden>
       خروج از حساب
     </button>
+
+    <div id="recoveryBox" hidden>
+      <h3>تعیین رمز عبور جدید</h3>
+
+      <input
+        id="newPassword"
+        type="password"
+        placeholder="رمز جدید"
+        autocomplete="new-password"
+      >
+
+      <input
+        id="confirmPassword"
+        type="password"
+        placeholder="تکرار رمز جدید"
+        autocomplete="new-password"
+      >
+
+      <button id="savePasswordBtn" type="button">
+        ثبت رمز جدید
+      </button>
+    </div>
 
     <p id="authMessage"></p>
   `;
@@ -74,10 +111,8 @@ function createAuthInterface() {
   $("loginBtn").addEventListener("click", login);
   $("signupBtn").addEventListener("click", signup);
   $("logoutBtn").addEventListener("click", logout);
-}
-
-function authMessage(message) {
-  $("authMessage").textContent = message;
+  $("forgotBtn").addEventListener("click", sendRecovery);
+  $("savePasswordBtn").addEventListener("click", saveNewPassword);
 }
 
 function getCredentials() {
@@ -138,13 +173,94 @@ async function signup() {
     if (data.session) {
       authMessage("حساب ساخته شد و وارد شدید.");
     } else {
-      authMessage(
-        "حساب ساخته شد. وضعیت تأیید ایمیل و تنظیمات Auth را بررسی کنید."
-      );
+      authMessage("حساب ساخته شد. ایمیل خود را بررسی کنید.");
     }
 
   } catch (error) {
     authMessage("خطا در ثبت‌نام: " + error.message);
+  }
+}
+
+async function sendRecovery() {
+  const email = $("authEmail").value.trim();
+
+  if (!email) {
+    authMessage("ابتدا ایمیل حساب خود را وارد کنید.");
+    return;
+  }
+
+  try {
+    authMessage("در حال ارسال لینک بازیابی...");
+
+    const { error } = await db.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: RECOVERY_URL
+      }
+    );
+
+    if (error) throw error;
+
+    authMessage("لینک بازیابی به ایمیل شما ارسال شد.");
+
+  } catch (error) {
+    authMessage("خطا در بازیابی: " + error.message);
+  }
+}
+
+function showRecoveryForm() {
+  recoveryMode = true;
+
+  setGameVisible(false);
+
+  $("authEmail").hidden = true;
+  $("authPassword").hidden = true;
+
+  $("loginBtn").hidden = true;
+  $("signupBtn").hidden = true;
+  $("forgotBtn").hidden = true;
+  $("logoutBtn").hidden = true;
+
+  $("recoveryBox").hidden = false;
+
+  authMessage("رمز جدید خود را دو بار وارد کنید.");
+}
+
+async function saveNewPassword() {
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if (password.length < 8) {
+    authMessage("رمز باید حداقل ۸ کاراکتر باشد.");
+    return;
+  }
+
+  if (password !== confirm) {
+    authMessage("دو رمز واردشده یکسان نیستند.");
+    return;
+  }
+
+  try {
+    authMessage("در حال ثبت رمز جدید...");
+
+    const { data, error } = await db.auth.updateUser({
+      password
+    });
+
+    if (error) throw error;
+
+    recoveryMode = false;
+
+    $("recoveryBox").hidden = true;
+    $("newPassword").value = "";
+    $("confirmPassword").value = "";
+
+    authMessage("رمز جدید با موفقیت ثبت شد.");
+
+    updateAuthInterface(data.user);
+
+  } catch (error) {
+    authMessage("خطا در تغییر رمز: " + error.message);
   }
 }
 
@@ -175,6 +291,8 @@ async function logout() {
 }
 
 function updateAuthInterface(user) {
+  if (recoveryMode) return;
+
   const loggedIn = Boolean(user);
 
   $("authEmail").disabled = loggedIn;
@@ -182,6 +300,7 @@ function updateAuthInterface(user) {
 
   $("loginBtn").hidden = loggedIn;
   $("signupBtn").hidden = loggedIn;
+  $("forgotBtn").hidden = loggedIn;
   $("logoutBtn").hidden = !loggedIn;
 
   setGameVisible(loggedIn);
@@ -423,8 +542,10 @@ function renderPlayers() {
 
   container.replaceChildren(...elements);
 
-  $("count").textContent =
-    "تعداد بازیکنان: " + players.length;
+  const count = $("count");
+  if (count) {
+    count.textContent = "تعداد بازیکنان: " + players.length;
+  }
 }
 
 function subscribePlayers() {
@@ -447,13 +568,17 @@ function subscribePlayers() {
     .subscribe();
 }
 
-$("nightBtn").addEventListener("click", () => {
-  $("phase").textContent = "مرحله: شب";
-});
+if ($("nightBtn")) {
+  $("nightBtn").addEventListener("click", () => {
+    $("phase").textContent = "مرحله: شب";
+  });
+}
 
-$("dayBtn").addEventListener("click", () => {
-  $("phase").textContent = "مرحله: روز";
-});
+if ($("dayBtn")) {
+  $("dayBtn").addEventListener("click", () => {
+    $("phase").textContent = "مرحله: روز";
+  });
+}
 
 async function initialize() {
   try {
@@ -465,9 +590,23 @@ async function initialize() {
 
     if (error) throw error;
 
-    updateAuthInterface(data.session?.user || null);
+    const url = new URL(window.location.href);
+    const isRecovery =
+      url.searchParams.get("type") === "recovery" ||
+      window.location.hash.includes("type=recovery");
+
+    if (isRecovery) {
+      showRecoveryForm();
+    } else {
+      updateAuthInterface(data.session?.user || null);
+    }
 
     db.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        showRecoveryForm();
+        return;
+      }
+
       updateAuthInterface(session?.user || null);
     });
 
