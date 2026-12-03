@@ -1,98 +1,258 @@
 
-<!-- ================================
-     MAFIA NIGHT GAME TABLE
-================================ -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111015">
 
-<section class="game">
+  <title>Mafia Night</title>
 
-  <div class="game-table">
+  <link rel="stylesheet" href="style.css">
 
-    <!-- Main wooden table -->
-    <div class="table-surface">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
 
-      <!-- Center of table -->
-      <div class="table-center">
+<body>
 
-        <!-- Decorative gun -->
-        <div class="gun-icon">
+  <!-- HEADER -->
+  <header class="header">
+    <h1>MAFIA <span>NIGHT</span></h1>
+    <p>شهر در تاریکی فرو رفته است...</p>
+  </header>
 
-          <svg
-            viewBox="0 0 120 70"
-            xmlns="http://www.w3.org/2000/svg"
-            role="img"
-            aria-label="Mafia Night game symbol"
-          >
+  <main>
 
-            <defs>
-              <linearGradient
-                id="gunMetal"
-                x1="0"
-                y1="0"
-                x2="1"
-                y2="1"
+    <!-- AUTHENTICATION -->
+    <section id="authBox" class="panel">
+      <h2>حساب کاربری</h2>
+
+      <input
+        id="email"
+        type="email"
+        placeholder="ایمیل"
+        autocomplete="email"
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="رمز عبور"
+        autocomplete="current-password"
+      >
+
+      <button id="loginBtn" type="button">ورود به حساب</button>
+      <button id="signupBtn" type="button">ثبت نام</button>
+      <button id="logoutBtn" type="button">خروج از حساب</button>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="lobby" class="panel">
+
+      <h2>ورود به بازی</h2>
+
+      <input
+        id="nickname"
+        type="text"
+        placeholder="نام بازیکن"
+        maxlength="20"
+        autocomplete="off"
+      >
+
+      <!-- Compatibility with previous HTML -->
+      <input
+        id="playerName"
+        type="hidden"
+      >
+
+      <button id="create" type="button">
+        ساخت اتاق جدید
+      </button>
+
+      <div class="room-divider"></div>
+
+      <h2>ورود به اتاق</h2>
+
+      <input
+        id="roomCode"
+        type="text"
+        placeholder="کد اتاق"
+        maxlength="12"
+        autocomplete="off"
+      >
+
+      <button id="join" type="button">
+        ورود به اتاق
+      </button>
+
+      <p id="message"></p>
+
+    </section>
+
+    <!-- ROOM INFORMATION -->
+    <section id="roomPanel" class="panel" hidden>
+
+      <h2>اطلاعات اتاق</h2>
+
+      <p id="roomInfo">اتاق بازی</p>
+
+      <div class="room-code-box">
+        <span>کد اتاق:</span>
+        <strong id="codeLabel">----</strong>
+      </div>
+
+      <button id="copy" type="button">
+        کپی کد اتاق
+      </button>
+
+      <p id="count">تعداد بازیکنان: 0</p>
+
+      <button id="leaveRoom" type="button">
+        خروج از اتاق
+      </button>
+
+    </section>
+
+    <!-- GAME TABLE -->
+    <section class="game">
+
+      <div class="game-table">
+
+        <!-- WOODEN TABLE -->
+        <div class="table-surface">
+
+          <!-- CENTER -->
+          <div class="table-center">
+
+            <!-- GOLDEN GUN -->
+            <div class="gun-icon">
+
+              <svg
+                viewBox="0 0 120 70"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="Mafia Night game symbol"
               >
-                <stop offset="0%" stop-color="#f0d7a5"/>
-                <stop offset="50%" stop-color="#c7a66e"/>
-                <stop offset="100%" stop-color="#80613a"/>
-              </linearGradient>
-            </defs>
 
-            <path
-              d="M12 19 H91 L105 25 H114 V34 H91
-                 L82 39 H57 L51 53 H38 L34 39
-                 H22 L18 31 H12 Z"
-              fill="url(#gunMetal)"
-              stroke="#f0d7a5"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
+                <defs>
+                  <linearGradient
+                    id="gunMetal"
+                    x1="0"
+                    y1="0"
+                    x2="1"
+                    y2="1"
+                  >
+                    <stop offset="0%" stop-color="#f0d7a5"/>
+                    <stop offset="50%" stop-color="#c7a66e"/>
+                    <stop offset="100%" stop-color="#80613a"/>
+                  </linearGradient>
+                </defs>
 
-            <path
-              d="M22 39 L48 39 L44 58 L31 58 Z"
-              fill="#80613a"
-              stroke="#c7a66e"
-              stroke-width="2"
-            />
+                <path
+                  d="M12 19 H91 L105 25 H114 V34 H91
+                     L82 39 H57 L51 53 H38 L34 39
+                     H22 L18 31 H12 Z"
+                  fill="url(#gunMetal)"
+                  stroke="#f0d7a5"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
 
-            <path
-              d="M15 25 H91"
-              stroke="#f4dfb8"
-              stroke-width="2"
-            />
+                <path
+                  d="M22 39 L48 39 L44 58 L31 58 Z"
+                  fill="#80613a"
+                  stroke="#c7a66e"
+                  stroke-width="2"
+                />
 
-            <circle
-              cx="28"
-              cy="29"
-              r="3"
-              fill="#38291b"
-            />
+                <path
+                  d="M15 25 H91"
+                  stroke="#f4dfb8"
+                  stroke-width="2"
+                />
 
-          </svg>
+                <circle
+                  cx="28"
+                  cy="29"
+                  r="3"
+                  fill="#38291b"
+                />
+
+              </svg>
+
+            </div>
+
+            <h2>MAFIA</h2>
+            <p>NIGHT</p>
+
+            <div class="table-divider"></div>
+
+            <span class="table-subtitle">
+              THE GAME BEGINS
+            </span>
+
+          </div>
 
         </div>
 
-        <!-- Game title -->
-        <h2>MAFIA</h2>
-
-        <p>NIGHT</p>
-
-        <!-- Gold divider -->
-        <div class="table-divider"></div>
-
-        <!-- Subtitle -->
-        <span class="table-subtitle">
-          THE GAME BEGINS
-        </span>
+        <!-- DYNAMIC PLAYERS -->
+        <div id="players"></div>
 
       </div>
 
-    </div>
+    </section>
 
-    <!-- Dynamic player positions -->
-    <div id="players"></div>
+    <!-- GAME CONTROLS -->
+    <section class="panel">
 
-  </div>
+      <h2 id="phase">مرحله: انتظار</h2>
 
-</section>
+      <button id="nightBtn" type="button">
+        شروع شب
+      </button>
 
-<!-- END GAME TABLE -->
+      <button id="dayBtn" type="button">
+        شروع روز
+      </button>
+
+      <button id="startGame" type="button">
+        شروع بازی
+      </button>
+
+      <button id="addDemo" type="button">
+        افزودن بازیکن آزمایشی
+      </button>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>MAFIA NIGHT © 2026</p>
+  </footer>
+
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- APP SCRIPT -->
+  <script src="app.js"></script>
+
+  <!-- NAME COMPATIBILITY -->
+  <script>
+    const nicknameInput = document.getElementById("nickname");
+    const playerNameInput = document.getElementById("playerName");
+
+    nicknameInput.addEventListener("input", function () {
+      playerNameInput.value = this.value;
+    });
+
+    playerNameInput.addEventListener("input", function () {
+      nicknameInput.value = this.value;
+    });
+  </script>
+
+</body>
+</html>
