@@ -1,15 +1,19 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta 
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111015">
   <title>Mafia Night</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
   <header class="header">
@@ -18,31 +22,58 @@
   </header>
 
   <main>
+
     <section id="lobby" class="panel">
       <h2>ورود به بازی</h2>
-      <input id="playerName" type="text"
-        placeholder="نام بازیکن">
 
-      <button id="joinBtn">ورود به میز بازی</button>
+      <input
+        id="playerName"
+        type="text"
+        placeholder="نام بازیکن"
+        maxlength="20"
+        autocomplete="off"
+      >
+
+      <button id="joinBtn" type="button">
+        ورود به میز بازی
+      </button>
+
+      <p id="message"></p>
     </section>
 
     <section class="game">
       <div class="game-table">
+
         <div class="table-center">
           <h2>MAFIA</h2>
           <p>NIGHT</p>
         </div>
+
         <div id="players"></div>
+
       </div>
     </section>
 
     <section class="panel">
       <h2 id="phase">مرحله: انتظار</h2>
-      <button id="nightBtn">شروع شب</button>
-      <button id="dayBtn">شروع روز</button>
+
+      <button id="nightBtn" type="button">
+        شروع شب
+      </button>
+
+      <button id="dayBtn" type="button">
+        شروع روز
+      </button>
     </section>
+
   </main>
 
+  <footer>
+    <p>MAFIA NIGHT © 2026</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+
 </body>
 </html>
