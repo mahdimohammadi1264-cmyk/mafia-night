@@ -11,24 +11,27 @@ const $ = id => document.getElementById(id);
 
 let db = null;
 let players = [];
+let demoPlayers = [];
+let demoPlayerCounter = 0;
+
 let roomCode = "";
 let roomId = null;
 let userId = null;
 let channel = null;
+
 let interfaceReady = false;
 let recoveryMode = false;
 let authListener = null;
 
+const MAX_PLAYERS = 10;
+
 // -----------------------------
-// INITIALIZE SUPABASE
+// SUPABASE
 // -----------------------------
 
 function initializeSupabase() {
-  if (!window.supabase ||
-      typeof window.supabase.createClient !== "function") {
-    throw new Error(
-      "کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت و CDN را بررسی کنید."
-    );
+  if (!window.supabase?.createClient) {
+    throw new Error("کتابخانه Supabase بارگذاری نشده است.");
   }
 
   db = window.supabase.createClient(
@@ -38,21 +41,21 @@ function initializeSupabase() {
 }
 
 // -----------------------------
-// MESSAGE FUNCTIONS
+// MESSAGES
 // -----------------------------
 
 function say(message) {
-  const box = $("message");
-  if (box) box.textContent = message;
+  if ($("message")) $("message").textContent = message;
 }
 
 function authMessage(message) {
-  const box = $("authMessage");
-  if (box) box.textContent = message;
+  if ($("authMessage")) {
+    $("authMessage").textContent = message;
+  }
 }
 
 // -----------------------------
-// HTML VALIDATION
+// VALIDATION
 // -----------------------------
 
 function checkElements(ids) {
@@ -60,8 +63,7 @@ function checkElements(ids) {
 
   if (missing.length) {
     throw new Error(
-      "عناصر زیر در HTML پیدا نشدند: " +
-      missing.join("، ")
+      "عناصر HTML پیدا نشدند: " + missing.join("، ")
     );
   }
 }
@@ -79,8 +81,7 @@ function setGameVisible(visible) {
 }
 
 function setRoomVisible(visible) {
-  const panel = $("roomPanel");
-  if (panel) panel.hidden = !visible;
+  if ($("roomPanel")) $("roomPanel").hidden = !visible;
 }
 
 // -----------------------------
@@ -98,16 +99,13 @@ function createAuthInterface() {
   ]);
 
   if (!$("forgotBtn")) {
-    const forgot = document.createElement("button");
+    const button = document.createElement("button");
 
-    forgot.id = "forgotBtn";
-    forgot.type = "button";
-    forgot.textContent = "فراموشی رمز عبور";
+    button.id = "forgotBtn";
+    button.type = "button";
+    button.textContent = "فراموشی رمز عبور";
 
-    $("logoutBtn").insertAdjacentElement(
-      "afterend",
-      forgot
-    );
+    $("logoutBtn").insertAdjacentElement("afterend", button);
   }
 
   if (!$("authMessage")) {
@@ -124,21 +122,10 @@ function createAuthInterface() {
 
     recovery.innerHTML = `
       <h3>تعیین رمز عبور جدید</h3>
-
-      <input
-        id="newPassword"
-        type="password"
-        placeholder="رمز جدید"
-        autocomplete="new-password"
-      >
-
-      <input
-        id="confirmPassword"
-        type="password"
-        placeholder="تکرار رمز جدید"
-        autocomplete="new-password"
-      >
-
+      <input id="newPassword" type="password"
+        placeholder="رمز جدید" autocomplete="new-password">
+      <input id="confirmPassword" type="password"
+        placeholder="تکرار رمز جدید" autocomplete="new-password">
       <button id="savePasswordBtn" type="button">
         ثبت رمز جدید
       </button>
@@ -147,7 +134,6 @@ function createAuthInterface() {
     $("authBox").appendChild(recovery);
   }
 
-  // جلوگیری از اتصال دوباره رویدادها
   $("loginBtn").onclick = login;
   $("signupBtn").onclick = signup;
   $("logoutBtn").onclick = logout;
@@ -156,27 +142,12 @@ function createAuthInterface() {
 }
 
 // -----------------------------
-// GET CREDENTIALS
-// -----------------------------
-
-function getCredentials() {
-  return {
-    email: $("email").value.trim(),
-    password: $("password").value
-  };
-}
-
-// -----------------------------
 // LOGIN
 // -----------------------------
 
 async function login() {
-  if (!db) {
-    authMessage("اتصال پایگاه داده برقرار نیست.");
-    return;
-  }
-
-  const { email, password } = getCredentials();
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
   if (!email || !password) {
     authMessage("ایمیل و رمز عبور را وارد کنید.");
@@ -186,21 +157,18 @@ async function login() {
   try {
     authMessage("در حال ورود...");
 
-    const { data, error } =
-      await db.auth.signInWithPassword({
-        email,
-        password
-      });
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
     if (error) throw error;
 
     updateAuthInterface(data.user);
-
     authMessage("ورود موفقیت‌آمیز بود.");
 
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
-
+    console.error(error);
     authMessage("خطا در ورود: " + error.message);
   }
 }
@@ -210,7 +178,8 @@ async function login() {
 // -----------------------------
 
 async function signup() {
-  const { email, password } = getCredentials();
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
   if (!email || !password) {
     authMessage("ایمیل و رمز عبور را وارد کنید.");
@@ -236,13 +205,11 @@ async function signup() {
       updateAuthInterface(data.user);
       authMessage("حساب ساخته شد و وارد شدید.");
     } else {
-      authMessage(
-        "حساب ساخته شد. ایمیل خود را برای تأیید بررسی کنید."
-      );
+      authMessage("حساب ساخته شد. ایمیل خود را بررسی کنید.");
     }
 
   } catch (error) {
-    console.error("SIGNUP ERROR:", error);
+    console.error(error);
     authMessage("خطا در ثبت‌نام: " + error.message);
   }
 }
@@ -262,17 +229,17 @@ async function sendRecovery() {
   try {
     authMessage("در حال ارسال لینک بازیابی...");
 
-    const { error } =
-      await db.auth.resetPasswordForEmail(email, {
-        redirectTo: RECOVERY_URL
-      });
+    const { error } = await db.auth.resetPasswordForEmail(
+      email,
+      { redirectTo: RECOVERY_URL }
+    );
 
     if (error) throw error;
 
     authMessage("لینک بازیابی به ایمیل شما ارسال شد.");
 
   } catch (error) {
-    console.error("RECOVERY ERROR:", error);
+    console.error(error);
     authMessage("خطا در بازیابی: " + error.message);
   }
 }
@@ -309,15 +276,16 @@ async function saveNewPassword() {
   }
 
   if (password !== confirm) {
-    authMessage("دو رمز واردشده یکسان نیستند.");
+    authMessage("دو رمز یکسان نیستند.");
     return;
   }
 
   try {
     authMessage("در حال ثبت رمز جدید...");
 
-    const { data, error } =
-      await db.auth.updateUser({ password });
+    const { data, error } = await db.auth.updateUser({
+      password
+    });
 
     if (error) throw error;
 
@@ -332,43 +300,8 @@ async function saveNewPassword() {
     authMessage("رمز جدید با موفقیت ثبت شد.");
 
   } catch (error) {
-    console.error("PASSWORD UPDATE ERROR:", error);
+    console.error(error);
     authMessage("خطا در تغییر رمز: " + error.message);
-  }
-}
-
-// -----------------------------
-// LOGOUT
-// -----------------------------
-
-async function logout() {
-  try {
-    const { error } = await db.auth.signOut();
-
-    if (error) throw error;
-
-    if (channel) {
-      await db.removeChannel(channel);
-      channel = null;
-    }
-
-    userId = null;
-    roomId = null;
-    roomCode = "";
-    players = [];
-
-    $("players")?.replaceChildren();
-
-    setRoomVisible(false);
-    setGameVisible(false);
-
-    updateAuthInterface(null);
-
-    authMessage("از حساب خارج شدید.");
-
-  } catch (error) {
-    console.error("LOGOUT ERROR:", error);
-    authMessage("خطا در خروج: " + error.message);
   }
 }
 
@@ -382,9 +315,8 @@ function updateAuthInterface(user) {
   const loggedIn = Boolean(user);
 
   $("email").disabled = loggedIn;
-  $("password").disabled = false;
-
   $("password").hidden = loggedIn;
+
   $("loginBtn").hidden = loggedIn;
   $("signupBtn").hidden = loggedIn;
   $("forgotBtn").hidden = loggedIn;
@@ -415,12 +347,49 @@ function updateAuthInterface(user) {
 }
 
 // -----------------------------
+// LOGOUT
+// -----------------------------
+
+async function logout() {
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    if (channel) {
+      await db.removeChannel(channel);
+      channel = null;
+    }
+
+    userId = null;
+    roomId = null;
+    roomCode = "";
+    players = [];
+    demoPlayers = [];
+    demoPlayerCounter = 0;
+
+    $("players")?.replaceChildren();
+
+    setRoomVisible(false);
+    setGameVisible(false);
+
+    updateAuthInterface(null);
+
+    say("");
+    authMessage("از حساب خارج شدید.");
+
+  } catch (error) {
+    console.error(error);
+    authMessage("خطا در خروج: " + error.message);
+  }
+}
+
+// -----------------------------
 // ROOM CODE
 // -----------------------------
 
 function makeCode() {
-  const characters =
-    "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   return Array.from(
     { length: 6 },
@@ -440,7 +409,8 @@ function setupInterface() {
     "join",
     "nickname",
     "roomCode",
-    "players"
+    "players",
+    "addDemo"
   ]);
 
   const nickname = $("nickname");
@@ -449,28 +419,17 @@ function setupInterface() {
   if (hiddenName) {
     hiddenName.value = nickname.value;
 
-    nickname.addEventListener("input", () => {
+    nickname.oninput = () => {
       hiddenName.value = nickname.value;
-    });
+    };
   }
 
   $("create").onclick = createRoom;
   $("join").onclick = joinRoom;
+  $("addDemo").onclick = addDemoPlayer;
 
   if ($("copy")) {
-    $("copy").onclick = async () => {
-      if (!roomCode) {
-        say("هنوز وارد اتاق نشده‌اید.");
-        return;
-      }
-
-      try {
-        await navigator.clipboard.writeText(roomCode);
-        say("کد اتاق کپی شد.");
-      } catch {
-        say("کپی خودکار امکان‌پذیر نیست.");
-      }
-    };
+    $("copy").onclick = copyRoomCode;
   }
 
   if ($("leaveRoom")) {
@@ -488,6 +447,57 @@ function setupInterface() {
       $("phase").textContent = "مرحله: روز";
     };
   }
+
+  if ($("startGame")) {
+    $("startGame").onclick = () => {
+      if (!roomId) {
+        say("ابتدا یک اتاق بسازید یا وارد اتاق شوید.");
+        return;
+      }
+
+      say("شروع بازی هنوز به سیستم مراحل بازی متصل نشده است.");
+    };
+  }
+}
+
+// -----------------------------
+// DEMO PLAYERS
+// -----------------------------
+
+function addDemoPlayer() {
+  if (!userId) {
+    say("ابتدا وارد حساب شوید.");
+    return;
+  }
+
+  const total = players.length + demoPlayers.length;
+
+  if (total >= MAX_PLAYERS) {
+    say("ظرفیت میز تکمیل شده است.");
+    return;
+  }
+
+  demoPlayerCounter++;
+
+  demoPlayers.push({
+    nickname: "بازیکن آزمایشی " + demoPlayerCounter,
+    is_demo: true
+  });
+
+  renderPlayers();
+
+  say("بازیکن آزمایشی اضافه شد.");
+}
+
+// -----------------------------
+// REMOVE DEMO PLAYERS
+// -----------------------------
+
+function clearDemoPlayers() {
+  demoPlayers = [];
+  demoPlayerCounter = 0;
+  renderPlayers();
+  say("بازیکنان آزمایشی حذف شدند.");
 }
 
 // -----------------------------
@@ -546,7 +556,7 @@ async function createRoom() {
     say("اتاق با موفقیت ساخته شد.");
 
   } catch (error) {
-    console.error("CREATE ROOM ERROR:", error);
+    console.error(error);
     say("خطا در ساخت اتاق: " + error.message);
   }
 }
@@ -609,7 +619,7 @@ async function joinRoom() {
     say("با موفقیت وارد اتاق شدید.");
 
   } catch (error) {
-    console.error("JOIN ROOM ERROR:", error);
+    console.error(error);
     say("خطا در ورود به اتاق: " + error.message);
   }
 }
@@ -626,6 +636,24 @@ function showRoom(code) {
   $("roomInfo").textContent = "اتاق بازی";
   $("codeLabel").textContent = code;
   $("roomCode").value = code;
+}
+
+// -----------------------------
+// COPY ROOM CODE
+// -----------------------------
+
+async function copyRoomCode() {
+  if (!roomCode) {
+    say("هنوز وارد اتاق نشده‌اید.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(roomCode);
+    say("کد اتاق کپی شد.");
+  } catch {
+    say("کپی خودکار امکان‌پذیر نیست.");
+  }
 }
 
 // -----------------------------
@@ -654,8 +682,11 @@ async function leaveRoom() {
     roomId = null;
     roomCode = "";
     players = [];
+    demoPlayers = [];
+    demoPlayerCounter = 0;
 
     $("players").replaceChildren();
+
     $("codeLabel").textContent = "----";
     $("count").textContent = "تعداد بازیکنان: 0";
 
@@ -664,7 +695,7 @@ async function leaveRoom() {
     say("از اتاق خارج شدید.");
 
   } catch (error) {
-    console.error("LEAVE ROOM ERROR:", error);
+    console.error(error);
     say("خطا در خروج از اتاق: " + error.message);
   }
 }
@@ -705,9 +736,11 @@ function renderPlayers() {
 
   if (!container) return;
 
-  const total = Math.max(players.length, 1);
+  const displayPlayers = [...players, ...demoPlayers];
 
-  const elements = players.map((player, index) => {
+  const total = Math.max(displayPlayers.length, 1);
+
+  const elements = displayPlayers.map((player, index) => {
     const angle =
       2 * Math.PI * index / total - Math.PI / 2;
 
@@ -716,7 +749,10 @@ function renderPlayers() {
 
     const person = document.createElement("div");
 
-    person.className = "person";
+    person.className = player.is_demo
+      ? "person demo-person"
+      : "person";
+
     person.style.left = x + "%";
     person.style.top = y + "%";
 
@@ -737,11 +773,9 @@ function renderPlayers() {
 
   container.replaceChildren(...elements);
 
-  const count = $("count");
-
-  if (count) {
-    count.textContent =
-      "تعداد بازیکنان: " + players.length;
+  if ($("count")) {
+    $("count").textContent =
+      "تعداد بازیکنان: " + displayPlayers.length;
   }
 }
 
@@ -781,7 +815,7 @@ function subscribePlayers() {
 }
 
 // -----------------------------
-// INITIALIZE APPLICATION
+// INITIALIZE
 // -----------------------------
 
 async function initialize() {
@@ -796,7 +830,6 @@ async function initialize() {
     ]);
 
     initializeSupabase();
-
     createAuthInterface();
 
     setGameVisible(false);
@@ -808,15 +841,13 @@ async function initialize() {
       url.searchParams.get("type") === "recovery" ||
       window.location.hash.includes("type=recovery");
 
-    if (isRecovery) {
-      showRecoveryForm();
-    }
-
     const { data, error } = await db.auth.getSession();
 
     if (error) throw error;
 
-    if (!isRecovery) {
+    if (isRecovery) {
+      showRecoveryForm();
+    } else {
       updateAuthInterface(data.session?.user || null);
     }
 
@@ -831,9 +862,9 @@ async function initialize() {
           return;
         }
 
-        if (recoveryMode) return;
-
-        updateAuthInterface(session?.user || null);
+        if (!recoveryMode) {
+          updateAuthInterface(session?.user || null);
+        }
       }
     );
 
@@ -843,10 +874,7 @@ async function initialize() {
 
   } catch (error) {
     console.error("INITIALIZATION ERROR:", error);
-
-    authMessage(
-      "خطا در راه‌اندازی: " + error.message
-    );
+    authMessage("خطا در راه‌اندازی: " + error.message);
   }
 }
 
@@ -855,11 +883,9 @@ async function initialize() {
 // -----------------------------
 
 if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initialize,
-    { once: true }
-  );
+  document.addEventListener("DOMContentLoaded", initialize, {
+    once: true
+  });
 } else {
   initialize();
 }
