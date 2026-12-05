@@ -424,7 +424,7 @@ function updateAuthInterface(user) {
 
     authMessage(
       userId === OWNER_ID
-        ? "خوش آمدید، مالک اصلی Mafia Night."
+        ? "خوش آمدید، شاه Mafia Night"
         : "با موفقیت وارد حساب خود شدید."
     );
 
