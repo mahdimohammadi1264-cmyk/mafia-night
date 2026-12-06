@@ -45,11 +45,11 @@
 
       <button id="loginBtn" type="button">ورود به حساب</button>
       <button id="signupBtn" type="button">ثبت نام</button>
-      <button id="logoutBtn" type="button">خروج از حساب</button>
+      <button id="logoutBtn" type="button" hidden>خروج از حساب</button>
     </section>
 
     <!-- LOBBY -->
-    <section id="lobby" class="panel">
+    <section id="lobby" class="panel" hidden>
 
       <h2>ورود به بازی</h2>
 
@@ -61,7 +61,6 @@
         autocomplete="off"
       >
 
-      <!-- Compatibility with previous HTML -->
       <input
         id="playerName"
         type="hidden"
@@ -116,17 +115,14 @@
     </section>
 
     <!-- GAME TABLE -->
-    <section class="game">
+    <section class="game" hidden>
 
       <div class="game-table">
 
-        <!-- WOODEN TABLE -->
         <div class="table-surface">
 
-          <!-- CENTER -->
           <div class="table-center">
 
-            <!-- GOLDEN GUN -->
             <div class="gun-icon">
 
               <svg
@@ -205,7 +201,7 @@
     </section>
 
     <!-- GAME CONTROLS -->
-    <section class="panel">
+    <section id="gameControls" class="panel" hidden>
 
       <h2 id="phase">مرحله: انتظار</h2>
 
@@ -239,20 +235,6 @@
 
   <!-- APP SCRIPT -->
   <script src="app.js"></script>
-
-  <!-- NAME COMPATIBILITY -->
-  <script>
-    const nicknameInput = document.getElementById("nickname");
-    const playerNameInput = document.getElementById("playerName");
-
-    nicknameInput.addEventListener("input", function () {
-      playerNameInput.value = this.value;
-    });
-
-    playerNameInput.addEventListener("input", function () {
-      nicknameInput.value = this.value;
-    });
-  </script>
 
 </body>
 </html>
