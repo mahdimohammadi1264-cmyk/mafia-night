@@ -18,8 +18,6 @@ const RECOVERY_URL =
   "https://mahdimohammadi1264-cmyk.github.io/mafia-night/";
 
 const MAX_PLAYERS = 10;
-
-// حالت آزمایشی محلی؛ هیچ نقش آزمایشی در دیتابیس ذخیره نمی‌شود.
 const LOCAL_TEST_MODE = true;
 
 // =========================================
@@ -48,8 +46,6 @@ let currentRoomState = null;
 let startingGame = false;
 
 let localTestGameStarted = false;
-
-// نگهداری نقش‌ها فقط در حافظه همین دستگاه
 let localTestRoles = new Map();
 
 // =========================================
@@ -122,25 +118,16 @@ function setGameVisible(visible) {
   const game = document.querySelector(".game");
   const phasePanel = $("phase")?.closest(".panel");
 
-  if (game) {
-    game.hidden = !visible;
-  }
-
-  if (phasePanel) {
-    phasePanel.hidden = !visible;
-  }
+  if (game) game.hidden = !visible;
+  if (phasePanel) phasePanel.hidden = !visible;
 }
 
 function setLobbyVisible(visible) {
-  if ($("lobby")) {
-    $("lobby").hidden = !visible;
-  }
+  if ($("lobby")) $("lobby").hidden = !visible;
 }
 
 function setRoomVisible(visible) {
-  if ($("roomPanel")) {
-    $("roomPanel").hidden = !visible;
-  }
+  if ($("roomPanel")) $("roomPanel").hidden = !visible;
 }
 
 function updateScreen() {
@@ -167,20 +154,15 @@ function createAuthInterface() {
 
   if (!$("forgotBtn")) {
     const button = document.createElement("button");
-
     button.id = "forgotBtn";
     button.type = "button";
     button.textContent = "فراموشی رمز عبور";
 
-    $("logoutBtn").insertAdjacentElement(
-      "afterend",
-      button
-    );
+    $("logoutBtn").insertAdjacentElement("afterend", button);
   }
 
   if (!$("authMessage")) {
     const message = document.createElement("p");
-
     message.id = "authMessage";
     $("authBox").appendChild(message);
   }
@@ -239,21 +221,18 @@ async function login() {
   try {
     authMessage("در حال ورود...");
 
-    const { data, error } =
-      await db.auth.signInWithPassword({
-        email,
-        password
-      });
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
     if (error) throw error;
 
     updateAuthInterface(data.user);
-
     authMessage("ورود موفقیت‌آمیز بود.");
 
   } catch (error) {
     console.error("LOGIN ERROR:", error);
-
     authMessage("خطا در ورود: " + error.message);
   }
 }
@@ -288,9 +267,7 @@ async function signup() {
 
     if (data.session) {
       updateAuthInterface(data.user);
-
       authMessage("حساب ساخته شد و وارد شدید.");
-
     } else {
       authMessage(
         "حساب ساخته شد. ایمیل خود را برای تأیید بررسی کنید."
@@ -299,7 +276,6 @@ async function signup() {
 
   } catch (error) {
     console.error("SIGNUP ERROR:", error);
-
     authMessage("خطا در ثبت‌نام: " + error.message);
   }
 }
@@ -319,10 +295,9 @@ async function sendRecovery() {
   try {
     authMessage("در حال ارسال لینک بازیابی...");
 
-    const { error } =
-      await db.auth.resetPasswordForEmail(email, {
-        redirectTo: RECOVERY_URL
-      });
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: RECOVERY_URL
+    });
 
     if (error) throw error;
 
@@ -330,7 +305,6 @@ async function sendRecovery() {
 
   } catch (error) {
     console.error("RECOVERY ERROR:", error);
-
     authMessage("خطا در بازیابی: " + error.message);
   }
 }
@@ -354,9 +328,7 @@ function showRecoveryForm() {
     "forgotBtn",
     "logoutBtn"
   ].forEach(id => {
-    if ($(id)) {
-      $(id).hidden = true;
-    }
+    if ($(id)) $(id).hidden = true;
   });
 
   $("recoveryBox").hidden = false;
@@ -392,21 +364,18 @@ async function saveNewPassword() {
     if (error) throw error;
 
     recoveryMode = false;
-
     $("recoveryBox").hidden = true;
 
     $("newPassword").value = "";
     $("confirmPassword").value = "";
 
     restoreAuthControls();
-
     updateAuthInterface(data.user);
 
     authMessage("رمز جدید با موفقیت ثبت شد.");
 
   } catch (error) {
     console.error("PASSWORD ERROR:", error);
-
     authMessage("خطا در تغییر رمز: " + error.message);
   }
 }
@@ -424,9 +393,7 @@ function restoreAuthControls() {
     "forgotBtn",
     "logoutBtn"
   ].forEach(id => {
-    if ($(id)) {
-      $(id).hidden = false;
-    }
+    if ($(id)) $(id).hidden = false;
   });
 }
 
@@ -439,13 +406,8 @@ function updateAuthInterface(user) {
 
   const loggedIn = Boolean(user);
 
-  if ($("email")) {
-    $("email").disabled = loggedIn;
-  }
-
-  if ($("password")) {
-    $("password").hidden = loggedIn;
-  }
+  if ($("email")) $("email").disabled = loggedIn;
+  if ($("password")) $("password").hidden = loggedIn;
 
   $("loginBtn").hidden = loggedIn;
   $("signupBtn").hidden = loggedIn;
@@ -476,12 +438,9 @@ function updateAuthInterface(user) {
 
   } else {
     userId = null;
-
     updateScreen();
 
-    authMessage(
-      "برای ورود به بازی ابتدا وارد حساب شوید."
-    );
+    authMessage("برای ورود به بازی ابتدا وارد حساب شوید.");
   }
 }
 
@@ -492,7 +451,6 @@ function updateAuthInterface(user) {
 function resetLocalGame() {
   localTestGameStarted = false;
   localTestRoles.clear();
-
   startingGame = false;
 }
 
@@ -503,7 +461,6 @@ function resetLocalGame() {
 async function logout() {
   try {
     const { error } = await db.auth.signOut();
-
     if (error) throw error;
 
     if (channel) {
@@ -520,28 +477,20 @@ async function logout() {
     demoPlayerCounter = 0;
 
     currentRoomState = null;
-
     resetLocalGame();
 
     $("players")?.replaceChildren();
 
-    if ($("codeLabel")) {
-      $("codeLabel").textContent = "----";
-    }
-
-    if ($("count")) {
-      $("count").textContent = "تعداد بازیکنان: 0";
-    }
+    if ($("codeLabel")) $("codeLabel").textContent = "----";
+    if ($("count")) $("count").textContent = "تعداد بازیکنان: 0";
 
     updateAuthInterface(null);
 
     say("");
-
     authMessage("از حساب خارج شدید.");
 
   } catch (error) {
     console.error("LOGOUT ERROR:", error);
-
     authMessage("خطا در خروج: " + error.message);
   }
 }
@@ -551,14 +500,11 @@ async function logout() {
 // =========================================
 
 function makeCode() {
-  const characters =
-    "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   return Array.from(
     { length: 6 },
-    () => characters[
-      Math.floor(Math.random() * characters.length)
-    ]
+    () => characters[Math.floor(Math.random() * characters.length)]
   ).join("");
 }
 
@@ -589,16 +535,10 @@ function setupInterface() {
 
   $("create").onclick = createRoom;
   $("join").onclick = joinRoom;
-
   $("addDemo").onclick = addNineDemoPlayers;
 
-  if ($("copy")) {
-    $("copy").onclick = copyRoomCode;
-  }
-
-  if ($("leaveRoom")) {
-    $("leaveRoom").onclick = leaveRoom;
-  }
+  if ($("copy")) $("copy").onclick = copyRoomCode;
+  if ($("leaveRoom")) $("leaveRoom").onclick = leaveRoom;
 
   if ($("nightBtn")) {
     $("nightBtn").onclick = () => {
@@ -624,11 +564,9 @@ function setupInterface() {
 // =========================================
 
 function getPlayerKey(player) {
-  if (player.is_demo) {
-    return "demo:" + player.testId;
-  }
-
-  return "real:" + player.id;
+  return player.is_demo
+    ? "demo:" + player.testId
+    : "real:" + player.id;
 }
 
 // =========================================
@@ -640,9 +578,7 @@ function shuffleArray(array) {
 
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-
-    [result[i], result[j]] =
-      [result[j], result[i]];
+    [result[i], result[j]] = [result[j], result[i]];
   }
 
   return result;
@@ -658,9 +594,7 @@ async function startGunmanGame() {
     return;
   }
 
-  if (!roomId || !userId || startingGame) {
-    return;
-  }
+  if (!roomId || !userId || startingGame) return;
 
   const requestedRoomId = roomId;
   const button = $("startGame");
@@ -675,7 +609,6 @@ async function startGunmanGame() {
 
     say("در حال بررسی شرایط شروع بازی...");
 
-    // بررسی وضعیت اتاق
     const { data: room, error: roomError } = await db
       .from("rooms")
       .select("id, host_id, status, phase")
@@ -685,65 +618,38 @@ async function startGunmanGame() {
     if (roomError) throw roomError;
 
     if (room.host_id !== userId) {
-      throw new Error(
-        "فقط میزبان اتاق می‌تواند بازی را شروع کند."
-      );
+      throw new Error("فقط میزبان اتاق می‌تواند بازی را شروع کند.");
     }
 
     if (room.status !== "waiting") {
-      throw new Error(
-        "این اتاق در وضعیت انتظار نیست."
-      );
+      throw new Error("این اتاق در وضعیت انتظار نیست.");
     }
 
-    // بازیکنان واقعی و آزمایشی
-    const allPlayers = [
-      ...players,
-      ...demoPlayers
-    ];
+    const allPlayers = [...players, ...demoPlayers];
 
     if (allPlayers.length !== MAX_PLAYERS) {
-      throw new Error(
-        "برای شروع بازی دقیقاً ۱۰ بازیکن لازم است."
-      );
+      throw new Error("برای شروع بازی دقیقاً ۱۰ بازیکن لازم است.");
     }
 
-    // بررسی شناسه‌های بازیکنان
-    if (
-      allPlayers.some(
-        player => !player.is_demo && !player.id
-      )
-    ) {
-      throw new Error(
-        "اطلاعات یکی از بازیکنان واقعی ناقص است."
-      );
+    if (allPlayers.some(player => !player.is_demo && !player.id)) {
+      throw new Error("اطلاعات یکی از بازیکنان واقعی ناقص است.");
     }
 
     say("در حال تقسیم تصادفی نقش‌ها...");
 
-    // مخلوط کردن نقش‌ها
     const shuffledRoles = shuffleArray(GUNMAN_ROLES);
 
-    // پاک کردن نقش‌های آزمایشی قبلی
     localTestRoles.clear();
 
-    // اختصاص نقش‌ها فقط در حافظه
     allPlayers.forEach((player, index) => {
       const role = shuffledRoles[index];
 
       player.role = role;
-
-      localTestRoles.set(
-        getPlayerKey(player),
-        role
-      );
+      localTestRoles.set(getPlayerKey(player), role);
     });
 
-    if (roomId !== requestedRoomId) {
-      return;
-    }
+    if (roomId !== requestedRoomId) return;
 
-    // شروع بازی فقط در دستگاه میزبان
     localTestGameStarted = true;
 
     currentRoomState = {
@@ -755,16 +661,12 @@ async function startGunmanGame() {
     };
 
     renderPlayers();
-
     updateGameState();
 
-    say(
-      "بازی آزمایشی تفنگدار با ۱۰ بازیکن آغاز شد."
-    );
+    say("بازی آزمایشی تفنگدار با ۱۰ بازیکن آغاز شد.");
 
   } catch (error) {
     console.error("START GAME ERROR:", error);
-
     say("خطا در شروع بازی: " + error.message);
 
   } finally {
@@ -798,19 +700,15 @@ async function loadRoomState() {
 
   if (roomId !== currentRoom) return;
 
-  // حفظ بازی محلی هنگام دریافت اطلاعات مجدد
-  if (localTestGameStarted) {
-    currentRoomState = {
-      ...data,
-      status: "playing",
-      phase: "night",
-      day: 1,
-      night_number: 1
-    };
-
-  } else {
-    currentRoomState = data;
-  }
+  currentRoomState = localTestGameStarted
+    ? {
+        ...data,
+        status: "playing",
+        phase: "night",
+        day: 1,
+        night_number: 1
+      }
+    : data;
 
   updateGameState();
 }
@@ -833,19 +731,16 @@ function updateGameState() {
 
   if ($("phase")) {
     $("phase").textContent =
-      "مرحله: " +
-      (phaseNames[room.phase] || room.phase);
+      "مرحله: " + (phaseNames[room.phase] || room.phase);
   }
 
-  const totalPlayers =
-    players.length + demoPlayers.length;
+  const totalPlayers = players.length + demoPlayers.length;
 
   if ($("startGame")) {
     const isHost = room.host_id === userId;
     const isWaiting = room.status === "waiting";
 
-    $("startGame").hidden =
-      !isHost || !isWaiting;
+    $("startGame").hidden = !isHost || !isWaiting;
 
     $("startGame").disabled =
       !isHost ||
@@ -853,13 +748,11 @@ function updateGameState() {
       startingGame ||
       totalPlayers !== MAX_PLAYERS;
 
-    $("startGame").textContent =
-      startingGame
-        ? "در حال شروع..."
-        : totalPlayers === MAX_PLAYERS
-          ? "شروع بازی"
-          : "انتظار برای ۱۰ بازیکن (" +
-            totalPlayers + "/10)";
+    $("startGame").textContent = startingGame
+      ? "در حال شروع..."
+      : totalPlayers === MAX_PLAYERS
+        ? "شروع بازی"
+        : "انتظار برای ۱۰ بازیکن (" + totalPlayers + "/10)";
   }
 
   if (room.status === "playing") {
@@ -896,9 +789,7 @@ function addNineDemoPlayers() {
   }
 
   const remaining =
-    MAX_PLAYERS -
-    players.length -
-    demoPlayers.length;
+    MAX_PLAYERS - players.length - demoPlayers.length;
 
   if (remaining <= 0) {
     say("ظرفیت میز تکمیل شده است.");
@@ -920,8 +811,7 @@ function addNineDemoPlayers() {
   renderPlayers();
 
   say(
-    remaining +
-    " بازیکن آزمایشی اضافه شدند. ظرفیت میز تکمیل است."
+    remaining + " بازیکن آزمایشی اضافه شدند. ظرفیت میز تکمیل است."
   );
 }
 
@@ -939,7 +829,6 @@ function clearDemoPlayers() {
   demoPlayerCounter = 0;
 
   renderPlayers();
-
   say("بازیکنان آزمایشی حذف شدند.");
 }
 
@@ -992,21 +881,15 @@ async function createRoom() {
       });
 
     if (playerError) {
-      await db
-        .from("rooms")
-        .delete()
-        .eq("id", room.id);
-
+      await db.from("rooms").delete().eq("id", room.id);
       throw playerError;
     }
 
     roomId = room.id;
     roomCode = room.code;
-
     currentRoomState = room;
 
     resetLocalGame();
-
     showRoom(roomCode);
 
     await Promise.all([
@@ -1015,12 +898,10 @@ async function createRoom() {
     ]);
 
     subscribePlayers();
-
     say("اتاق با موفقیت ساخته شد.");
 
   } catch (error) {
     console.error("CREATE ROOM ERROR:", error);
-
     say("خطا در ساخت اتاق: " + error.message);
   }
 }
@@ -1032,10 +913,7 @@ async function createRoom() {
 async function joinRoom() {
   const name = $("nickname").value.trim();
 
-  const code = $("roomCode")
-    .value
-    .trim()
-    .toUpperCase();
+  const code = $("roomCode").value.trim().toUpperCase();
 
   if (!userId) {
     say("ابتدا وارد حساب شوید.");
@@ -1068,11 +946,10 @@ async function joinRoom() {
       return;
     }
 
-    const { data: existingPlayers, error: listError } =
-      await db
-        .from("players")
-        .select("id")
-        .eq("room_id", room.id);
+    const { data: existingPlayers, error: listError } = await db
+      .from("players")
+      .select("id")
+      .eq("room_id", room.id);
 
     if (listError) throw listError;
 
@@ -1083,9 +960,7 @@ async function joinRoom() {
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (alreadyJoined.error) {
-      throw alreadyJoined.error;
-    }
+    if (alreadyJoined.error) throw alreadyJoined.error;
 
     if (
       !alreadyJoined.data &&
@@ -1110,11 +985,9 @@ async function joinRoom() {
 
     roomId = room.id;
     roomCode = room.code;
-
     currentRoomState = room;
 
     resetLocalGame();
-
     showRoom(roomCode);
 
     await Promise.all([
@@ -1123,12 +996,10 @@ async function joinRoom() {
     ]);
 
     subscribePlayers();
-
     say("با موفقیت وارد اتاق شدید.");
 
   } catch (error) {
     console.error("JOIN ROOM ERROR:", error);
-
     say("خطا در ورود به اتاق: " + error.message);
   }
 }
@@ -1146,21 +1017,10 @@ function showRoom(code) {
   setRoomVisible(true);
   setGameVisible(true);
 
-  if ($("roomInfo")) {
-    $("roomInfo").textContent = "اتاق بازی";
-  }
-
-  if ($("codeLabel")) {
-    $("codeLabel").textContent = code;
-  }
-
-  if ($("roomCode")) {
-    $("roomCode").value = code;
-  }
-
-  if ($("phase")) {
-    $("phase").textContent = "مرحله: انتظار";
-  }
+  if ($("roomInfo")) $("roomInfo").textContent = "اتاق بازی";
+  if ($("codeLabel")) $("codeLabel").textContent = code;
+  if ($("roomCode")) $("roomCode").value = code;
+  if ($("phase")) $("phase").textContent = "مرحله: انتظار";
 }
 
 // =========================================
@@ -1175,12 +1035,10 @@ async function copyRoomCode() {
 
   try {
     await navigator.clipboard.writeText(roomCode);
-
     say("کد اتاق کپی شد.");
 
   } catch (error) {
     console.error("COPY ERROR:", error);
-
     say("کپی خودکار امکان‌پذیر نیست.");
   }
 }
@@ -1218,18 +1076,12 @@ async function leaveRoom() {
     demoPlayerCounter = 0;
 
     currentRoomState = null;
-
     resetLocalGame();
 
     $("players")?.replaceChildren();
 
-    if ($("codeLabel")) {
-      $("codeLabel").textContent = "----";
-    }
-
-    if ($("count")) {
-      $("count").textContent = "تعداد بازیکنان: 0";
-    }
+    if ($("codeLabel")) $("codeLabel").textContent = "----";
+    if ($("count")) $("count").textContent = "تعداد بازیکنان: 0";
 
     setRoomVisible(false);
     setGameVisible(false);
@@ -1239,7 +1091,6 @@ async function leaveRoom() {
 
   } catch (error) {
     console.error("LEAVE ROOM ERROR:", error);
-
     say("خطا در خروج از اتاق: " + error.message);
   }
 }
@@ -1257,15 +1108,11 @@ async function loadPlayers() {
     .from("players")
     .select("*")
     .eq("room_id", currentRoom)
-    .order("joined_at", {
-      ascending: true
-    });
+    .order("joined_at", { ascending: true });
 
   if (error) {
     console.error("LOAD PLAYERS ERROR:", error);
-
     say("خطا در دریافت بازیکنان: " + error.message);
-
     return;
   }
 
@@ -1273,13 +1120,10 @@ async function loadPlayers() {
 
   players = (data || []).map(player => ({
     ...player,
-    role: localTestRoles.get(
-      getPlayerKey(player)
-    ) || null
+    role: localTestRoles.get(getPlayerKey(player)) || null
   }));
 
   renderPlayers();
-
   updateGameState();
 }
 
@@ -1289,18 +1133,13 @@ async function loadPlayers() {
 
 function renderPlayers() {
   const container = $("players");
-
   if (!container) return;
 
-  const displayPlayers = [
-    ...players,
-    ...demoPlayers
-  ];
+  const displayPlayers = [...players, ...demoPlayers];
 
   const elements = displayPlayers.map((player, index) => {
     const angle =
-      (2 * Math.PI * index / MAX_PLAYERS) -
-      Math.PI / 2;
+      (2 * Math.PI * index / MAX_PLAYERS) - Math.PI / 2;
 
     const x = 50 + 43 * Math.cos(angle);
     const y = 50 + 43 * Math.sin(angle);
@@ -1316,10 +1155,7 @@ function renderPlayers() {
 
     const seat = document.createElement("div");
 
-    seat.className = player.is_host
-      ? "seat host"
-      : "seat";
-
+    seat.className = player.is_host ? "seat host" : "seat";
     seat.textContent = index + 1;
 
     const name = document.createElement("div");
@@ -1329,10 +1165,8 @@ function renderPlayers() {
 
     person.append(seat, name);
 
-    // نمایش نقش فقط در حالت آزمایشی
     if (localTestGameStarted) {
-      const roleName =
-        localTestRoles.get(getPlayerKey(player));
+      const roleName = localTestRoles.get(getPlayerKey(player));
 
       if (roleName) {
         const role = document.createElement("div");
@@ -1383,9 +1217,7 @@ function subscribePlayers() {
         filter: "room_id=eq." + subscribedRoom
       },
       () => {
-        if (roomId === subscribedRoom) {
-          loadPlayers();
-        }
+        if (roomId === subscribedRoom) loadPlayers();
       }
     )
 
@@ -1398,9 +1230,7 @@ function subscribePlayers() {
         filter: "id=eq." + subscribedRoom
       },
       () => {
-        if (roomId === subscribedRoom) {
-          loadRoomState();
-        }
+        if (roomId === subscribedRoom) loadRoomState();
       }
     )
 
@@ -1433,7 +1263,6 @@ async function initialize() {
     ]);
 
     initializeSupabase();
-
     createAuthInterface();
 
     setLobbyVisible(false);
@@ -1452,31 +1281,24 @@ async function initialize() {
 
     if (isRecovery) {
       showRecoveryForm();
-
     } else {
-      updateAuthInterface(
-        data.session?.user || null
-      );
+      updateAuthInterface(data.session?.user || null);
     }
 
     if (authListener) {
       authListener.subscription.unsubscribe();
     }
 
-    const result = db.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "PASSWORD_RECOVERY") {
-          showRecoveryForm();
-          return;
-        }
-
-        if (!recoveryMode) {
-          updateAuthInterface(
-            session?.user || null
-          );
-        }
+    const result = db.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        showRecoveryForm();
+        return;
       }
-    );
+
+      if (!recoveryMode) {
+        updateAuthInterface(session?.user || null);
+      }
+    });
 
     authListener = result.data;
 
@@ -1484,10 +1306,7 @@ async function initialize() {
 
   } catch (error) {
     console.error("INITIALIZATION ERROR:", error);
-
-    authMessage(
-      "خطا در راه‌اندازی: " + error.message
-    );
+    authMessage("خطا در راه‌اندازی: " + error.message);
   }
 }
 
@@ -1496,12 +1315,9 @@ async function initialize() {
 // =========================================
 
 if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initialize,
-    { once: true }
-  );
-
+  document.addEventListener("DOMContentLoaded", initialize, {
+    once: true
+  });
 } else {
   initialize();
 }
