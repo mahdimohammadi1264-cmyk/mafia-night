@@ -33,7 +33,6 @@ body {
   direction: rtl;
   font-family: 'Vazirmatn', sans-serif;
   color: var(--white);
-
   background:
     radial-gradient(ellipse at 50% 0%, #38251f 0%, transparent 48%),
     linear-gradient(180deg, #171219, #0c0a0e 65%);
@@ -56,9 +55,7 @@ input {
   text-align: center;
   padding: 32px 16px 25px;
   border-bottom: 1px solid #80613a35;
-
-  background:
-    linear-gradient(180deg, #211820, #151118);
+  background: linear-gradient(180deg, #211820, #151118);
 }
 
 .header h1 {
@@ -97,13 +94,9 @@ main {
   width: 100%;
   margin: 20px auto;
   padding: 24px;
-
-  background:
-    linear-gradient(145deg, #211a22, #151219);
-
+  background: linear-gradient(145deg, #211a22, #151219);
   border: 1px solid #70543880;
   border-radius: 18px;
-
   box-shadow:
     0 12px 35px #0007,
     inset 0 1px 0 #ffffff08;
@@ -130,14 +123,11 @@ main {
   min-height: 48px;
   margin: 12px 0;
   padding: 12px 15px;
-
   color: #fff;
   background: #100d13;
-
   border: 1px solid #554333;
   border-radius: 9px;
   outline: none;
-
   font-size: 14px;
   transition: .2s;
 }
@@ -159,16 +149,12 @@ button {
   min-height: 43px;
   padding: 9px 17px;
   margin: 5px 3px;
-
   color: #f6e8ce;
   background: linear-gradient(145deg, #49351f, #281d19);
-
   border: 1px solid var(--gold-dark);
   border-radius: 9px;
-
   font-size: 13px;
   font-weight: 600;
-
   cursor: pointer;
   transition: .2s;
 }
@@ -240,10 +226,8 @@ button:disabled {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-
   padding: 17px;
   margin: 15px 0;
-
   background: #0d0a10;
   border: 1px solid #80613a;
   border-radius: 12px;
@@ -281,15 +265,12 @@ button:disabled {
   place-items: center;
   overflow: hidden;
   border-radius: 28px;
-
   background:
     radial-gradient(ellipse at center,
       #39242b 0%,
       #20151d 55%,
       #0c0a0e 100%);
-
   border: 1px solid #80613a;
-
   box-shadow:
     0 0 45px #a43e4b18,
     0 20px 50px #0008,
@@ -304,15 +285,12 @@ button:disabled {
   left: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-
   background:
     radial-gradient(ellipse at 50% 40%,
       #49352e 0%,
       #30201f 55%,
       #171116 100%);
-
   border: 10px solid #705438;
-
   box-shadow:
     0 0 0 4px #21171c,
     0 0 25px #c7a66e30,
@@ -337,27 +315,21 @@ button:disabled {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-
   border-radius: 50%;
   border: 1px solid var(--gold);
-
   background:
     radial-gradient(circle,
       #392d28 0%,
       #21191c 75%,
       #151116 100%);
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   color: var(--gold);
-
   box-shadow:
     0 0 30px #c5a46b22,
     inset 0 0 25px #0009;
-
   z-index: 1;
 }
 
@@ -429,15 +401,11 @@ button:disabled {
   height: 48px;
   border: 1px solid var(--gold);
   border-radius: 50%;
-
   display: grid;
   place-items: center;
-
   margin: 0 auto 7px;
-
   color: #e1c28d;
   background: linear-gradient(145deg, #39303a, #17141b);
-
   box-shadow:
     0 3px 12px #0009,
     inset 0 0 8px #c7a66e20;
@@ -456,10 +424,39 @@ button:disabled {
   border-radius: 7px;
   padding: 5px 6px;
   color: #f5e8d2;
-
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Role label shown during local test only */
+.player-role {
+  display: block;
+  margin: 4px auto 0;
+  padding: 3px 5px;
+  max-width: 90px;
+  color: var(--gold-light);
+  background: #100d13ed;
+  border: 1px solid #80613a;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Demo players */
+.person.demo .seat {
+  border-style: dashed;
+  border-color: #9b8b77;
+  color: #c9bba7;
+}
+
+.person.demo .name {
+  border-style: dashed;
+  color: #c9bba7;
 }
 
 .person.dead {
@@ -488,6 +485,10 @@ button:disabled {
   text-align: center;
 }
 
+#gameControls {
+  text-align: center;
+}
+
 /* =====================================
    FOOTER
    ===================================== */
@@ -496,7 +497,6 @@ footer {
   margin-top: 45px;
   padding: 25px 12px;
   text-align: center;
-
   border-top: 1px solid #80613a35;
   background: #100d12;
 }
@@ -514,7 +514,6 @@ footer p {
    ===================================== */
 
 @media (max-width: 600px) {
-
   main {
     width: calc(100% - 22px);
     margin: 18px auto;
@@ -590,6 +589,12 @@ footer p {
     font-size: 10px;
   }
 
+  .player-role {
+    max-width: 65px;
+    font-size: 9px;
+    padding: 2px 3px;
+  }
+
   #phase {
     font-size: 20px;
   }
@@ -607,5 +612,10 @@ footer p {
   .seat {
     width: 34px;
     height: 34px;
+  }
+
+  .player-role {
+    max-width: 59px;
+    font-size: 8px;
   }
 }
