@@ -2,6 +2,7 @@
 /* =========================================
    MAFIA NIGHT - APP.JS
    AUTH + LOBBY + ROOM + REALTIME
+   REAL GUNMAN GAME START
    ========================================= */
 
 // =========================================
@@ -39,6 +40,9 @@ let authListener = null;
 
 let interfaceReady = false;
 let recoveryMode = false;
+
+let currentRoomState = null;
+let startingGame = false;
 
 // =========================================
 // SUPABASE INITIALIZATION
@@ -221,7 +225,6 @@ async function login() {
 
   } catch (error) {
     console.error("LOGIN ERROR:", error);
-
     authMessage("خطا در ورود: " + error.message);
   }
 }
@@ -265,7 +268,6 @@ async function signup() {
 
   } catch (error) {
     console.error("SIGNUP ERROR:", error);
-
     authMessage("خطا در ثبت‌نام: " + error.message);
   }
 }
@@ -298,7 +300,6 @@ async function sendRecovery() {
 
   } catch (error) {
     console.error("RECOVERY ERROR:", error);
-
     authMessage("خطا در بازیابی: " + error.message);
   }
 }
@@ -370,7 +371,6 @@ async function saveNewPassword() {
 
   } catch (error) {
     console.error("PASSWORD ERROR:", error);
-
     authMessage("خطا در تغییر رمز: " + error.message);
   }
 }
@@ -468,6 +468,9 @@ async function logout() {
     demoPlayers = [];
     demoPlayerCounter = 0;
 
+    currentRoomState = null;
+    startingGame = false;
+
     $("players")?.replaceChildren();
 
     if ($("codeLabel")) {
@@ -481,12 +484,10 @@ async function logout() {
     updateAuthInterface(null);
 
     say("");
-
     authMessage("از حساب خارج شدید.");
 
   } catch (error) {
     console.error("LOGOUT ERROR:", error);
-
     authMessage("خطا در خروج: " + error.message);
   }
 }
@@ -544,38 +545,197 @@ function setupInterface() {
     $("leaveRoom").onclick = leaveRoom;
   }
 
+  // دکمه‌های شب و روز فقط برای نمایش نیستند.
+  // تغییر فاز واقعی باید از توابع امن دیتابیس انجام شود.
   if ($("nightBtn")) {
     $("nightBtn").onclick = () => {
-      if (!roomId) return;
-
-      $("phase").textContent = "مرحله: شب";
-
-      say("مرحله نمایشی شب انتخاب شد.");
+      say("تغییر فاز فقط از طریق سیستم اصلی بازی مجاز است.");
     };
   }
 
   if ($("dayBtn")) {
     $("dayBtn").onclick = () => {
-      if (!roomId) return;
-
-      $("phase").textContent = "مرحله: روز";
-
-      say("مرحله نمایشی روز انتخاب شد.");
+      say("تغییر فاز فقط از طریق سیستم اصلی بازی مجاز است.");
     };
   }
 
   if ($("startGame")) {
-    $("startGame").onclick = () => {
-      if (!roomId) {
-        say("ابتدا وارد یک اتاق شوید.");
-        return;
-      }
-
-      say("سیستم اصلی شروع بازی هنوز پیاده‌سازی نشده است.");
-    };
+    $("startGame").onclick = startGunmanGame;
   }
 
   updateScreen();
+}
+
+// =========================================
+// REAL GAME START
+// =========================================
+
+async function startGunmanGame() {
+  if (!roomId || !userId || startingGame) {
+    return;
+  }
+
+  const requestedRoomId = roomId;
+  const button = $("startGame");
+
+  try {
+    startingGame = true;
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "در حال شروع...";
+    }
+
+    say("در حال بررسی شرایط شروع بازی...");
+
+    // بررسی مجدد اتاق از دیتابیس
+    const { data: room, error: roomError } = await db
+      .from("rooms")
+      .select("id, host_id, status, phase")
+      .eq("id", requestedRoomId)
+      .single();
+
+    if (roomError) throw roomError;
+
+    if (room.host_id !== userId) {
+      throw new Error(
+        "فقط میزبان اتاق می‌تواند بازی را شروع کند."
+      );
+    }
+
+    if (room.status !== "waiting") {
+      throw new Error(
+        "این اتاق قبلاً شروع شده یا دیگر در انتظار نیست."
+      );
+    }
+
+    // دریافت بازیکنان واقعی
+    const { data: realPlayers, error: playersError } =
+      await db
+        .from("players")
+        .select("id")
+        .eq("room_id", requestedRoomId);
+
+    if (playersError) throw playersError;
+
+    if (!realPlayers || realPlayers.length !== MAX_PLAYERS) {
+      throw new Error(
+        "برای شروع بازی باید دقیقاً ۱۰ بازیکن واقعی در اتاق باشند."
+      );
+    }
+
+    say("در حال شروع بازی و تخصیص نقش‌ها...");
+
+    // شروع اتمیک توسط تابع دیتابیس
+    const { data, error } = await db.rpc(
+      "start_gunman_game",
+      {
+        target_room_id: requestedRoomId
+      }
+    );
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error(
+        "دیتابیس شروع بازی را تأیید نکرد."
+      );
+    }
+
+    if (roomId !== requestedRoomId) return;
+
+    // دریافت وضعیت جدید
+    await Promise.all([
+      loadRoomState(),
+      loadPlayers()
+    ]);
+
+    say("بازی تفنگدار با موفقیت آغاز شد.");
+
+  } catch (error) {
+    console.error("START GAME ERROR:", error);
+
+    say("خطا در شروع بازی: " + error.message);
+
+  } finally {
+    startingGame = false;
+
+    if (roomId === requestedRoomId) {
+      updateGameState();
+    }
+  }
+}
+
+// =========================================
+// ROOM STATE
+// =========================================
+
+async function loadRoomState() {
+  if (!roomId) return;
+
+  const currentRoom = roomId;
+
+  const { data, error } = await db
+    .from("rooms")
+    .select("*")
+    .eq("id", currentRoom)
+    .single();
+
+  if (error) {
+    console.error("ROOM STATE ERROR:", error);
+    return;
+  }
+
+  if (roomId !== currentRoom) return;
+
+  currentRoomState = data;
+
+  updateGameState();
+}
+
+function updateGameState() {
+  if (!currentRoomState) return;
+
+  const room = currentRoomState;
+
+  const phaseNames = {
+    waiting: "انتظار",
+    night: "شب",
+    day: "روز",
+    finished: "پایان بازی"
+  };
+
+  if ($("phase")) {
+    $("phase").textContent =
+      "مرحله: " +
+      (phaseNames[room.phase] || room.phase);
+  }
+
+  if ($("startGame")) {
+    const isHost = room.host_id === userId;
+    const isWaiting = room.status === "waiting";
+
+    $("startGame").hidden = !isHost || !isWaiting;
+
+    $("startGame").disabled =
+      !isHost ||
+      !isWaiting ||
+      startingGame ||
+      players.length !== MAX_PLAYERS;
+
+    $("startGame").textContent =
+      startingGame
+        ? "در حال شروع..."
+        : "شروع بازی";
+  }
+
+  if (room.status === "playing") {
+    say("بازی آغاز شده است.");
+  }
+
+  if (room.status === "finished") {
+    say("بازی به پایان رسیده است.");
+  }
 }
 
 // =========================================
@@ -585,6 +745,11 @@ function setupInterface() {
 function addDemoPlayer() {
   if (!userId || !roomId) {
     say("ابتدا وارد یک اتاق شوید.");
+    return;
+  }
+
+  if (currentRoomState?.status !== "waiting") {
+    say("در زمان اجرای بازی نمی‌توان بازیکن آزمایشی افزود.");
     return;
   }
 
@@ -676,9 +841,14 @@ async function createRoom() {
     roomId = room.id;
     roomCode = room.code;
 
+    currentRoomState = room;
+
     showRoom(roomCode);
 
-    await loadPlayers();
+    await Promise.all([
+      loadPlayers(),
+      loadRoomState()
+    ]);
 
     subscribePlayers();
 
@@ -686,7 +856,6 @@ async function createRoom() {
 
   } catch (error) {
     console.error("CREATE ROOM ERROR:", error);
-
     say("خطا در ساخت اتاق: " + error.message);
   }
 }
@@ -767,7 +936,7 @@ async function joinRoom() {
         room_id: room.id,
         user_id: userId,
         nickname: name,
-        is_host: false
+        is_host: room.host_id === userId
       }, {
         onConflict: "room_id,user_id"
       });
@@ -777,9 +946,14 @@ async function joinRoom() {
     roomId = room.id;
     roomCode = room.code;
 
+    currentRoomState = room;
+
     showRoom(roomCode);
 
-    await loadPlayers();
+    await Promise.all([
+      loadPlayers(),
+      loadRoomState()
+    ]);
 
     subscribePlayers();
 
@@ -787,7 +961,6 @@ async function joinRoom() {
 
   } catch (error) {
     console.error("JOIN ROOM ERROR:", error);
-
     say("خطا در ورود به اتاق: " + error.message);
   }
 }
@@ -803,9 +976,17 @@ function showRoom(code) {
   setRoomVisible(true);
   setGameVisible(true);
 
-  $("roomInfo").textContent = "اتاق بازی";
-  $("codeLabel").textContent = code;
-  $("roomCode").value = code;
+  if ($("roomInfo")) {
+    $("roomInfo").textContent = "اتاق بازی";
+  }
+
+  if ($("codeLabel")) {
+    $("codeLabel").textContent = code;
+  }
+
+  if ($("roomCode")) {
+    $("roomCode").value = code;
+  }
 
   if ($("phase")) {
     $("phase").textContent = "مرحله: انتظار";
@@ -824,12 +1005,10 @@ async function copyRoomCode() {
 
   try {
     await navigator.clipboard.writeText(roomCode);
-
     say("کد اتاق کپی شد.");
 
   } catch (error) {
     console.error("COPY ERROR:", error);
-
     say("کپی خودکار امکان‌پذیر نیست.");
   }
 }
@@ -866,12 +1045,18 @@ async function leaveRoom() {
     demoPlayers = [];
     demoPlayerCounter = 0;
 
+    currentRoomState = null;
+    startingGame = false;
+
     $("players").replaceChildren();
 
-    $("codeLabel").textContent = "----";
+    if ($("codeLabel")) {
+      $("codeLabel").textContent = "----";
+    }
 
-    $("count").textContent =
-      "تعداد بازیکنان: 0";
+    if ($("count")) {
+      $("count").textContent = "تعداد بازیکنان: 0";
+    }
 
     setRoomVisible(false);
     setGameVisible(false);
@@ -881,7 +1066,6 @@ async function leaveRoom() {
 
   } catch (error) {
     console.error("LEAVE ROOM ERROR:", error);
-
     say("خطا در خروج از اتاق: " + error.message);
   }
 }
@@ -905,9 +1089,7 @@ async function loadPlayers() {
 
   if (error) {
     console.error("LOAD PLAYERS ERROR:", error);
-
     say("خطا در دریافت بازیکنان: " + error.message);
-
     return;
   }
 
@@ -916,6 +1098,7 @@ async function loadPlayers() {
   players = data || [];
 
   renderPlayers();
+  updateGameState();
 }
 
 // =========================================
@@ -975,6 +1158,8 @@ function renderPlayers() {
     $("count").textContent =
       "تعداد بازیکنان: " + total;
   }
+
+  updateGameState();
 }
 
 // =========================================
@@ -1009,8 +1194,28 @@ function subscribePlayers() {
       }
     )
 
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "rooms",
+        filter: "id=eq." + subscribedRoom
+      },
+      () => {
+        if (roomId === subscribedRoom) {
+          loadRoomState();
+        }
+      }
+    )
+
     .subscribe(status => {
       console.log("ROOM REALTIME:", status);
+
+      if (status === "SUBSCRIBED") {
+        loadRoomState();
+        loadPlayers();
+      }
     });
 }
 
