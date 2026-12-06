@@ -2,7 +2,7 @@
 /* =========================================
    MAFIA NIGHT - APP.JS
    AUTH + LOBBY + ROOM + REALTIME
-   REAL GUNMAN GAME
+   GUNMAN LOCAL TEST MODE
    SUPABASE VERSION
    ========================================= */
 
@@ -23,6 +23,23 @@ const RECOVERY_URL =
 
 const MAX_PLAYERS = 10;
 
+// حالت آزمایشی محلی
+const LOCAL_TEST_MODE = true;
+
+// نقش‌های رسمی تفنگدار
+const GUNMAN_ROLES = [
+  "کارآگاه",
+  "تکاور",
+  "پزشک",
+  "نگهبان",
+  "تفنگدار",
+  "شهروند ساده",
+  "شهروند ساده",
+  "رئیس مافیا",
+  "ناتو",
+  "گروگانگیر"
+];
+
 // =========================================
 // GLOBAL STATE
 // =========================================
@@ -32,6 +49,7 @@ const $ = id => document.getElementById(id);
 let db = null;
 
 let players = [];
+let demoPlayers = [];
 
 let roomCode = "";
 let roomId = null;
@@ -49,6 +67,11 @@ let startingGame = false;
 
 let myRole = null;
 let myRolePlayerId = null;
+
+// وضعیت بازی آزمایشی
+let localTestGameStarted = false;
+let localTestRoles = {};
+let demoPlayerCounter = 0;
 
 // =========================================
 // SUPABASE INITIALIZATION
@@ -96,6 +119,40 @@ function checkElements(ids) {
       missing.join("، ")
     );
   }
+}
+
+// =========================================
+// PLAYER HELPERS
+// =========================================
+
+function getDisplayPlayers() {
+  return [
+    ...players,
+    ...demoPlayers
+  ];
+}
+
+function getPlayerKey(player) {
+  if (player.isDemo) {
+    return "demo:" + player.id;
+  }
+
+  return "real:" + player.id;
+}
+
+function shuffleArray(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(
+      Math.random() * (i + 1)
+    );
+
+    [result[i], result[j]] =
+      [result[j], result[i]];
+  }
+
+  return result;
 }
 
 // =========================================
@@ -222,9 +279,7 @@ async function login() {
   const password = $("password").value;
 
   if (!email || !password) {
-    authMessage(
-      "ایمیل و رمز عبور را وارد کنید."
-    );
+    authMessage("ایمیل و رمز عبور را وارد کنید.");
     return;
   }
 
@@ -261,16 +316,12 @@ async function signup() {
   const password = $("password").value;
 
   if (!email || !password) {
-    authMessage(
-      "ایمیل و رمز عبور را وارد کنید."
-    );
+    authMessage("ایمیل و رمز عبور را وارد کنید.");
     return;
   }
 
   if (password.length < 8) {
-    authMessage(
-      "رمز عبور باید حداقل ۸ کاراکتر باشد."
-    );
+    authMessage("رمز عبور باید حداقل ۸ کاراکتر باشد.");
     return;
   }
 
@@ -322,9 +373,7 @@ async function sendRecovery() {
   }
 
   try {
-    authMessage(
-      "در حال ارسال لینک بازیابی..."
-    );
+    authMessage("در حال ارسال لینک بازیابی...");
 
     const { error } =
       await db.auth.resetPasswordForEmail(
@@ -391,23 +440,17 @@ async function saveNewPassword() {
   const confirm = $("confirmPassword").value;
 
   if (password.length < 8) {
-    authMessage(
-      "رمز باید حداقل ۸ کاراکتر باشد."
-    );
+    authMessage("رمز باید حداقل ۸ کاراکتر باشد.");
     return;
   }
 
   if (password !== confirm) {
-    authMessage(
-      "دو رمز یکسان نیستند."
-    );
+    authMessage("دو رمز یکسان نیستند.");
     return;
   }
 
   try {
-    authMessage(
-      "در حال ثبت رمز جدید..."
-    );
+    authMessage("در حال ثبت رمز جدید...");
 
     const { data, error } =
       await db.auth.updateUser({
@@ -520,8 +563,15 @@ function updateAuthInterface(user) {
 
 function resetLocalGame() {
   startingGame = false;
+
   myRole = null;
   myRolePlayerId = null;
+
+  localTestGameStarted = false;
+  localTestRoles = {};
+
+  demoPlayers = [];
+  demoPlayerCounter = 0;
 }
 
 // =========================================
@@ -556,14 +606,12 @@ async function logout() {
     }
 
     if ($("count")) {
-      $("count").textContent =
-        "تعداد بازیکنان: 0";
+      $("count").textContent = "تعداد بازیکنان: 0";
     }
 
     updateAuthInterface(null);
 
     say("");
-
     authMessage("از حساب خارج شدید.");
 
   } catch (error) {
@@ -619,7 +667,7 @@ function setupInterface() {
   $("join").onclick = joinRoom;
 
   if ($("addDemo")) {
-    $("addDemo").hidden = true;
+    $("addDemo").hidden = false;
     $("addDemo").onclick = addNineDemoPlayers;
   }
 
@@ -633,17 +681,13 @@ function setupInterface() {
 
   if ($("nightBtn")) {
     $("nightBtn").onclick = () => {
-      say(
-        "تغییر فاز شب باید از سیستم اصلی بازی انجام شود."
-      );
+      say("تغییر فاز شب هنوز در نسخه آزمایشی پیاده‌سازی نشده است.");
     };
   }
 
   if ($("dayBtn")) {
     $("dayBtn").onclick = () => {
-      say(
-        "تغییر فاز روز باید از سیستم اصلی بازی انجام شود."
-      );
+      say("تغییر فاز روز هنوز در نسخه آزمایشی پیاده‌سازی نشده است.");
     };
   }
 
@@ -655,11 +699,109 @@ function setupInterface() {
 }
 
 // =========================================
-// START REAL GUNMAN GAME
+// ADD DEMO PLAYERS
+// =========================================
+
+function addNineDemoPlayers() {
+  if (!LOCAL_TEST_MODE) {
+    say("حالت آزمایشی غیرفعال است.");
+    return;
+  }
+
+  if (!roomId || !userId) {
+    say("ابتدا وارد یک اتاق شوید.");
+    return;
+  }
+
+  if (localTestGameStarted) {
+    say("بازی شروع شده است؛ افزودن بازیکن جدید ممکن نیست.");
+    return;
+  }
+
+  if (currentRoomState?.status !== "waiting") {
+    say("فقط در زمان انتظار می‌توانید بازیکن آزمایشی اضافه کنید.");
+    return;
+  }
+
+  if (currentRoomState?.host_id !== userId) {
+    say("فقط میزبان می‌تواند بازیکنان آزمایشی اضافه کند.");
+    return;
+  }
+
+  const currentCount = getDisplayPlayers().length;
+
+  const remaining = MAX_PLAYERS - currentCount;
+
+  if (remaining <= 0) {
+    say("ظرفیت ۱۰ نفر تکمیل است.");
+    return;
+  }
+
+  const demoNames = [
+    "بازیکن آزمایشی ۱",
+    "بازیکن آزمایشی ۲",
+    "بازیکن آزمایشی ۳",
+    "بازیکن آزمایشی ۴",
+    "بازیکن آزمایشی ۵",
+    "بازیکن آزمایشی ۶",
+    "بازیکن آزمایشی ۷",
+    "بازیکن آزمایشی ۸",
+    "بازیکن آزمایشی ۹"
+  ];
+
+  for (let i = 0; i < remaining; i++) {
+    demoPlayerCounter++;
+
+    demoPlayers.push({
+      id: "test-" + demoPlayerCounter,
+      user_id: null,
+      nickname:
+        demoNames[demoPlayerCounter - 1] ||
+        "بازیکن آزمایشی " + demoPlayerCounter,
+      is_host: false,
+      isDemo: true
+    });
+  }
+
+  renderPlayers();
+
+  say(
+    remaining +
+    " بازیکن آزمایشی اضافه شد. تعداد بازیکنان: " +
+    getDisplayPlayers().length +
+    "/10"
+  );
+}
+
+// =========================================
+// CLEAR DEMO PLAYERS
+// =========================================
+
+function clearDemoPlayers() {
+  if (localTestGameStarted) {
+    say("برای پاک کردن بازیکنان آزمایشی، ابتدا اتاق را ترک کنید.");
+    return;
+  }
+
+  demoPlayers = [];
+  demoPlayerCounter = 0;
+
+  renderPlayers();
+
+  say("بازیکنان آزمایشی پاک شدند.");
+}
+
+// =========================================
+// START GUNMAN LOCAL TEST GAME
 // =========================================
 
 async function startGunmanGame() {
   if (!roomId || !userId || startingGame) {
+    return;
+  }
+
+  if (!LOCAL_TEST_MODE) {
+    say("حالت آزمایشی فعال نیست.");
     return;
   }
 
@@ -676,7 +818,7 @@ async function startGunmanGame() {
 
     say("در حال بررسی شرایط شروع بازی...");
 
-    // دریافت اطلاعات اتاق
+    // بررسی اطلاعات اتاق از دیتابیس
     const { data: room, error: roomError } =
       await db
         .from("rooms")
@@ -694,61 +836,70 @@ async function startGunmanGame() {
 
     if (room.status !== "waiting") {
       throw new Error(
-        "این اتاق در وضعیت انتظار نیست."
+        "اتاق در وضعیت انتظار نیست."
       );
     }
 
-    // دریافت بازیکنان واقعی
-    const { data: realPlayers, error: playersError } =
-      await db
-        .from("players")
-        .select("id")
-        .eq("room_id", requestedRoomId);
+    if (roomId !== requestedRoomId) return;
 
-    if (playersError) throw playersError;
+    const allPlayers = getDisplayPlayers();
 
-    const playerCount = realPlayers?.length || 0;
-
-    if (playerCount !== MAX_PLAYERS) {
+    if (allPlayers.length !== MAX_PLAYERS) {
       throw new Error(
-        "برای شروع بازی دقیقاً ۱۰ بازیکن واقعی لازم است. تعداد فعلی: " +
-        playerCount
+        "برای شروع دقیقاً ۱۰ بازیکن لازم است. تعداد فعلی: " +
+        allPlayers.length
       );
     }
 
-    if (roomId !== requestedRoomId) {
-      return;
+    // کنترل نقش‌ها
+    if (GUNMAN_ROLES.length !== MAX_PLAYERS) {
+      throw new Error(
+        "تعداد نقش‌ها با ظرفیت بازی برابر نیست."
+      );
     }
 
-    say(
-      "در حال تقسیم نقش‌ها و شروع بازی..."
+    say("در حال تقسیم تصادفی نقش‌ها...");
+
+    const shuffledRoles = shuffleArray(GUNMAN_ROLES);
+
+    localTestRoles = {};
+
+    allPlayers.forEach((player, index) => {
+      const key = getPlayerKey(player);
+
+      localTestRoles[key] = shuffledRoles[index];
+    });
+
+    // ذخیره نقش میزبان برای نمایش اختصاصی
+    const myPlayer = players.find(
+      player => player.user_id === userId
     );
 
-    // اجرای تابع اصلی دیتابیس
-    const { data, error } = await db.rpc(
-      "start_gunman_game",
-      {
-        target_room_id: requestedRoomId
-      }
-    );
+    if (myPlayer) {
+      myRole = localTestRoles[
+        getPlayerKey(myPlayer)
+      ];
 
-    if (error) throw error;
-
-    if (data !== true) {
-      throw new Error(
-        "تابع دیتابیس نتوانست بازی را شروع کند."
-      );
+      myRolePlayerId = myPlayer.id;
     }
 
-    if (roomId !== requestedRoomId) {
-      return;
-    }
+    // شروع بازی فقط در مرورگر میزبان
+    localTestGameStarted = true;
 
-    // دریافت وضعیت واقعی بازی
-    await loadRoomState();
+    currentRoomState = {
+      ...room,
+      status: "playing",
+      phase: "night",
+      day: 1,
+      local_test: true
+    };
+
+    renderPlayers();
+
+    updateGameState();
 
     say(
-      "بازی تفنگدار با موفقیت آغاز شد."
+      "بازی آزمایشی تفنگدار شروع شد. نقش‌ها به‌صورت تصادفی تقسیم شدند."
     );
 
   } catch (error) {
@@ -773,6 +924,12 @@ async function startGunmanGame() {
 
 async function loadRoomState() {
   if (!roomId) return;
+
+  // جلوگیری از بازنویسی وضعیت آزمایشی توسط دیتابیس
+  if (localTestGameStarted) {
+    updateGameState();
+    return;
+  }
 
   const currentRoom = roomId;
 
@@ -867,14 +1024,14 @@ function updateGameState() {
       (phaseNames[room.phase] || room.phase);
   }
 
-  const totalPlayers = players.length;
+  const totalPlayers = getDisplayPlayers().length;
+
+  const isHost = room.host_id === userId;
+  const isWaiting = room.status === "waiting";
 
   if ($("startGame")) {
-    const isHost = room.host_id === userId;
-    const isWaiting = room.status === "waiting";
-
     $("startGame").hidden =
-      !isHost || !isWaiting;
+      !isHost || !isWaiting || localTestGameStarted;
 
     $("startGame").disabled =
       !isHost ||
@@ -890,6 +1047,22 @@ function updateGameState() {
           totalPlayers + "/10)";
   }
 
+  if ($("addDemo")) {
+    $("addDemo").hidden =
+      !LOCAL_TEST_MODE ||
+      !isHost ||
+      !isWaiting ||
+      localTestGameStarted;
+
+    $("addDemo").disabled =
+      totalPlayers >= MAX_PLAYERS;
+  }
+
+  if (localTestGameStarted) {
+    say("بازی آزمایشی تفنگدار در حال اجرا است.");
+    return;
+  }
+
   if (room.status === "playing") {
     say("بازی تفنگدار در حال اجرا است.");
   }
@@ -897,22 +1070,6 @@ function updateGameState() {
   if (room.status === "finished") {
     say("بازی به پایان رسیده است.");
   }
-}
-
-// =========================================
-// DEMO PLAYERS DISABLED
-// =========================================
-
-function addNineDemoPlayers() {
-  say(
-    "بازیکنان آزمایشی در نسخه بازی واقعی غیرفعال هستند."
-  );
-}
-
-function clearDemoPlayers() {
-  say(
-    "بازیکنان آزمایشی در نسخه بازی واقعی غیرفعال هستند."
-  );
 }
 
 // =========================================
@@ -1117,8 +1274,6 @@ async function joinRoom() {
 function showRoom(code) {
   roomCode = code;
 
-  resetLocalGame();
-
   setLobbyVisible(false);
   setRoomVisible(true);
   setGameVisible(true);
@@ -1158,9 +1313,7 @@ async function copyRoomCode() {
   } catch (error) {
     console.error("COPY ERROR:", error);
 
-    say(
-      "کپی خودکار امکان‌پذیر نیست."
-    );
+    say("کپی خودکار امکان‌پذیر نیست.");
   }
 }
 
@@ -1205,8 +1358,7 @@ async function leaveRoom() {
     }
 
     if ($("count")) {
-      $("count").textContent =
-        "تعداد بازیکنان: 0";
+      $("count").textContent = "تعداد بازیکنان: 0";
     }
 
     setRoomVisible(false);
@@ -1255,24 +1407,27 @@ async function loadPlayers() {
 
   players = data || [];
 
-  const myPlayer = players.find(
-    player => player.user_id === userId
-  );
+  // در حالت آزمایشی نقش‌های محلی حفظ می‌شوند
+  if (!localTestGameStarted) {
+    const myPlayer = players.find(
+      player => player.user_id === userId
+    );
 
-  if (currentRoomState?.status === "playing") {
-    if (
-      myPlayer &&
-      myRolePlayerId !== myPlayer.id
-    ) {
-      await loadMyRole(myPlayer);
+    if (currentRoomState?.status === "playing") {
+      if (
+        myPlayer &&
+        myRolePlayerId !== myPlayer.id
+      ) {
+        await loadMyRole(myPlayer);
 
-    } else if (!myPlayer) {
+      } else if (!myPlayer) {
+        myRole = null;
+        myRolePlayerId = null;
+      }
+    } else {
       myRole = null;
       myRolePlayerId = null;
     }
-  } else {
-    myRole = null;
-    myRolePlayerId = null;
   }
 
   if (roomId !== currentRoom) return;
@@ -1290,7 +1445,7 @@ function renderPlayers() {
 
   if (!container) return;
 
-  const displayPlayers = players;
+  const displayPlayers = getDisplayPlayers();
 
   const elements = displayPlayers.map(
     (player, index) => {
@@ -1307,7 +1462,9 @@ function renderPlayers() {
 
       const person = document.createElement("div");
 
-      person.className = "person";
+      person.className = player.isDemo
+        ? "person demo-person"
+        : "person";
 
       person.style.left = x + "%";
       person.style.top = y + "%";
@@ -1330,8 +1487,24 @@ function renderPlayers() {
 
       person.append(seat, name);
 
-      // نمایش فقط نقش خود بازیکن
+      // نمایش نقش تمام بازیکنان در تست محلی
       if (
+        localTestGameStarted &&
+        localTestRoles[getPlayerKey(player)]
+      ) {
+        const role = document.createElement("div");
+
+        role.className = "player-role";
+
+        role.textContent =
+          localTestRoles[getPlayerKey(player)];
+
+        person.appendChild(role);
+      }
+
+      // نمایش نقش خود بازیکن در بازی واقعی
+      else if (
+        !localTestGameStarted &&
         currentRoomState?.status === "playing" &&
         player.user_id === userId &&
         player.id === myRolePlayerId &&
@@ -1340,7 +1513,6 @@ function renderPlayers() {
         const role = document.createElement("div");
 
         role.className = "player-role";
-
         role.textContent = myRole;
 
         person.appendChild(role);
@@ -1355,7 +1527,8 @@ function renderPlayers() {
   if ($("count")) {
     $("count").textContent =
       "تعداد بازیکنان: " +
-      displayPlayers.length;
+      displayPlayers.length +
+      "/" + MAX_PLAYERS;
   }
 
   updateGameState();
@@ -1409,12 +1582,12 @@ function subscribePlayers() {
     )
 
     .subscribe(status => {
-      console.log(
-        "ROOM REALTIME:",
-        status
-      );
+      console.log("ROOM REALTIME:", status);
 
-      if (status === "SUBSCRIBED") {
+      if (
+        status === "SUBSCRIBED" &&
+        !localTestGameStarted
+      ) {
         loadRoomState();
       }
     });
@@ -1450,9 +1623,7 @@ async function initialize() {
 
     const isRecovery =
       url.searchParams.get("type") === "recovery" ||
-      window.location.hash.includes(
-        "type=recovery"
-      );
+      window.location.hash.includes("type=recovery");
 
     const { data, error } =
       await db.auth.getSession();
@@ -1491,15 +1662,10 @@ async function initialize() {
 
     authListener = result.data;
 
-    console.log(
-      "MAFIA NIGHT INITIALIZED"
-    );
+    console.log("MAFIA NIGHT INITIALIZED");
 
   } catch (error) {
-    console.error(
-      "INITIALIZATION ERROR:",
-      error
-    );
+    console.error("INITIALIZATION ERROR:", error);
 
     authMessage(
       "خطا در راه‌اندازی: " + error.message
