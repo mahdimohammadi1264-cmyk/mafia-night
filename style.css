@@ -1,20 +1,13 @@
 
 /* =====================================
-   MAFIA NIGHT - PREMIUM DARK UI
+   MAFIA NIGHT - CINEMATIC DARK TABLE
    ===================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-
 :root {
-  color-scheme: dark;
   --gold: #c7a66e;
   --gold-light: #ead3a5;
-  --gold-dark: #80613a;
-  --bg: #0c0a0e;
-  --panel: #19151c;
-  --panel-light: #241e26;
-  --line: #493a32;
-  --muted: #aaa0a0;
+  --bg: #07070b;
+  --panel: #111117;
   --white: #f5eee4;
 }
 
@@ -22,157 +15,103 @@
   box-sizing: border-box;
 }
 
-html {
+html, body {
   min-height: 100%;
-  background: var(--bg);
+  margin: 0;
+  font-family: 'Vazirmatn', sans-serif;
+  color: var(--white);
+  background: #08080d;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  direction: rtl;
-  font-family: 'Vazirmatn', sans-serif;
-  color: var(--white);
   background:
-    radial-gradient(ellipse at 50% 0%, #38251f 0%, transparent 48%),
-    linear-gradient(180deg, #171219, #0c0a0e 65%);
+    linear-gradient(rgba(3,3,8,.72), rgba(3,3,8,.88)),
+    radial-gradient(ellipse at 50% 20%, #292333, transparent 65%),
+    linear-gradient(180deg,#17141d,#07070b 80%);
 }
 
 [hidden] {
   display: none !important;
 }
 
-button,
-input {
-  font-family: inherit;
-}
-
-/* =====================================
-   HEADER
-   ===================================== */
+/* HEADER */
 
 .header {
   text-align: center;
-  padding: 32px 16px 25px;
-  border-bottom: 1px solid #80613a35;
-  background: linear-gradient(180deg, #211820, #151118);
+  padding: 28px 12px;
+  background: linear-gradient(180deg,#15131b,#09090e);
+  border-bottom: 1px solid #8a704633;
 }
 
 .header h1 {
   margin: 0;
-  font-family: Georgia, serif;
-  font-size: clamp(30px, 7vw, 45px);
+  font-family: Georgia,serif;
   letter-spacing: 7px;
+  font-size: clamp(30px,7vw,44px);
   color: var(--gold-light);
-  text-shadow: 0 3px 18px #c7a66e35;
+  text-shadow: 0 0 20px #c7a66e40;
 }
 
 .header h1 span {
-  color: #fff;
+  color: white;
 }
 
 .header p {
-  margin: 12px 0 0;
-  font-size: 14px;
-  color: #b9a58a;
+  color: #a99a87;
+  font-size: 13px;
 }
 
-/* =====================================
-   MAIN
-   ===================================== */
+/* MAIN */
 
 main {
-  width: min(100% - 28px, 900px);
-  margin: 28px auto;
+  width: min(100% - 24px,900px);
+  margin: 25px auto;
 }
 
-/* =====================================
-   PANELS
-   ===================================== */
+/* PANELS */
 
 .panel {
-  width: 100%;
+  padding: 22px;
   margin: 20px auto;
-  padding: 24px;
-  background: linear-gradient(145deg, #211a22, #151219);
-  border: 1px solid #70543880;
-  border-radius: 18px;
-  box-shadow:
-    0 12px 35px #0007,
-    inset 0 1px 0 #ffffff08;
+  background: linear-gradient(145deg,#19171f,#0d0c12);
+  border: 1px solid #66503480;
+  border-radius: 17px;
+  box-shadow: 0 15px 40px #000a;
 }
 
 .panel h2 {
   color: var(--gold-light);
-  font-size: 19px;
-  font-weight: 700;
-  margin: 0 0 20px;
 }
 
-.panel p {
-  color: #d4c5b2;
-}
+/* INPUTS */
 
-/* =====================================
-   INPUTS
-   ===================================== */
+input {
+  font-family: inherit;
+}
 
 .panel input {
-  display: block;
   width: 100%;
   min-height: 48px;
-  margin: 12px 0;
-  padding: 12px 15px;
-  color: #fff;
-  background: #100d13;
-  border: 1px solid #554333;
+  margin: 10px 0;
+  padding: 12px;
+  color: white;
+  background: #08080d;
+  border: 1px solid #41362e;
   border-radius: 9px;
-  outline: none;
-  font-size: 14px;
-  transition: .2s;
 }
 
-.panel input::placeholder {
-  color: #93878c;
-}
-
-.panel input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px #c7a66e20;
-}
-
-/* =====================================
-   BUTTONS
-   ===================================== */
+/* BUTTONS */
 
 button {
   min-height: 43px;
-  padding: 9px 17px;
+  padding: 9px 16px;
   margin: 5px 3px;
-  color: #f6e8ce;
-  background: linear-gradient(145deg, #49351f, #281d19);
-  border: 1px solid var(--gold-dark);
+  font-family: inherit;
+  color: #f5e6ca;
+  background: linear-gradient(145deg,#30251d,#151218);
+  border: 1px solid #80613a;
   border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
-  transition: .2s;
-}
-
-button:hover {
-  background: linear-gradient(145deg, #765a32, #49321f);
-  border-color: var(--gold-light);
-  transform: translateY(-1px);
-}
-
-button:active {
-  transform: scale(.97);
-}
-
-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-  transform: none;
 }
 
 #loginBtn,
@@ -180,122 +119,118 @@ button:disabled {
 #create,
 #join,
 #startGame {
-  background: linear-gradient(135deg, #b08a50, #72502c);
-  color: #fff8e9;
-  border-color: #e0bd83;
+  background: linear-gradient(135deg,#987344,#4d3521);
+  border-color: #d3ae72;
 }
 
-#startGame {
-  min-width: 125px;
-  font-size: 14px;
-}
-
-#logoutBtn,
-#leaveRoom {
-  background: #302027;
-  border-color: #76434a;
-}
-
-#addDemo {
-  background: #211c26;
-}
-
-/* =====================================
-   ROOM
-   ===================================== */
-
-.room-divider {
-  height: 1px;
-  margin: 22px 0;
-  background: linear-gradient(90deg, transparent, #80613a, transparent);
-}
-
-#message {
-  min-height: 22px;
-  color: var(--gold-light);
-  font-size: 13px;
-}
-
-#roomPanel {
-  text-align: center;
-}
-
-.room-code-box {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 17px;
-  margin: 15px 0;
-  background: #0d0a10;
-  border: 1px solid #80613a;
-  border-radius: 12px;
-}
-
-.room-code-box strong {
-  color: var(--gold-light);
-  font-size: 25px;
-  letter-spacing: 3px;
-  font-family: Georgia, serif;
-}
-
-#count {
-  color: var(--gold-light);
-  font-weight: 600;
-}
-
-/* =====================================
-   GAME TABLE
-   ===================================== */
+/* GAME ROOM */
 
 .game {
   width: 100%;
-  margin: 30px auto;
-  padding: 0;
+  margin: 22px auto;
 }
 
 .game-table {
   width: 100%;
-  max-width: 680px;
-  height: clamp(390px, 90vw, 580px);
-  margin: 24px auto;
+  max-width: 720px;
+  height: clamp(420px,105vw,600px);
+  margin: 20px auto;
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
+  isolation: isolate;
   border-radius: 28px;
+  border: 1px solid #56483d;
+
   background:
-    radial-gradient(ellipse at center,
-      #39242b 0%,
-      #20151d 55%,
-      #0c0a0e 100%);
-  border: 1px solid #80613a;
+    linear-gradient(
+      rgba(3,3,8,.48),
+      rgba(3,3,8,.72)
+    ),
+    radial-gradient(
+      ellipse at 50% 40%,
+      #39303c 0%,
+      #17141d 65%,
+      #08080d 100%
+    );
+
   box-shadow:
-    0 0 45px #a43e4b18,
-    0 20px 50px #0008,
-    inset 0 0 45px #000b;
+    0 20px 60px #000c,
+    inset 0 0 65px #000d;
 }
 
+/* CITY BACKGROUND */
+
+.game-table::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background:
+    linear-gradient(180deg,transparent 25%,#08080dcc 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 38px,
+      #a18b6710 39px 41px
+    ),
+    linear-gradient(
+      180deg,
+      #252535 0%,
+      #171722 45%,
+      #08080d 100%
+    );
+
+  opacity: .95;
+}
+
+/* CITY LIGHTS */
+
+.game-table::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(circle at 12% 23%,#c7a66e55 0 2px,transparent 4px),
+    radial-gradient(circle at 85% 18%,#d7bd8750 0 2px,transparent 4px),
+    radial-gradient(circle at 72% 35%,#c7a66e44 0 2px,transparent 4px),
+    radial-gradient(circle at 28% 39%,#e0c18a44 0 2px,transparent 4px),
+    radial-gradient(circle at 94% 48%,#c7a66e40 0 2px,transparent 4px),
+    linear-gradient(180deg,transparent,#08080d99);
+
+  filter: blur(.4px);
+}
+
+/* TABLE */
+
 .table-surface {
-  width: 76%;
-  height: 66%;
+  width: 80%;
+  height: 68%;
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
   border-radius: 50%;
+
   background:
-    radial-gradient(ellipse at 50% 40%,
-      #49352e 0%,
-      #30201f 55%,
-      #171116 100%);
-  border: 10px solid #705438;
+    radial-gradient(
+      ellipse at 50% 40%,
+      #30262a 0%,
+      #1c171d 65%,
+      #100e13 100%
+    );
+
+  border: 11px solid #59432f;
+
   box-shadow:
-    0 0 0 4px #21171c,
-    0 0 25px #c7a66e30,
-    inset 0 0 35px #000b,
-    inset 0 0 12px #c7a66e20;
+    0 0 0 4px #171219,
+    0 0 30px #c7a66e25,
+    0 20px 35px #000b,
+    inset 0 0 45px #000e;
 }
 
 .table-surface::before {
@@ -303,10 +238,10 @@ button:disabled {
   position: absolute;
   inset: 12px;
   border-radius: 50%;
-  border: 1px solid #a98756;
-  box-shadow: inset 0 0 25px #0008;
-  pointer-events: none;
+  border: 1px solid #a9875660;
 }
+
+/* CENTER */
 
 .table-center {
   width: 75%;
@@ -314,149 +249,146 @@ button:disabled {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
   border-radius: 50%;
-  border: 1px solid var(--gold);
-  background:
-    radial-gradient(circle,
-      #392d28 0%,
-      #21191c 75%,
-      #151116 100%);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--gold);
+
+  background:
+    radial-gradient(circle,#302329,#171218 75%);
+
+  border: 1px solid #a98756;
+
   box-shadow:
-    0 0 30px #c5a46b22,
-    inset 0 0 25px #0009;
+    0 0 35px #c7a66e25,
+    inset 0 0 35px #000c;
+
   z-index: 1;
 }
 
 .gun-icon {
-  width: 55px;
+  width: 66px;
   margin-bottom: 10px;
-  filter: drop-shadow(0 3px 5px #000);
+  filter: drop-shadow(0 4px 8px #000);
 }
 
 .gun-icon svg {
   width: 100%;
-  height: auto;
 }
 
 .table-center h2 {
-  font-family: Georgia, serif;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 5px;
   margin: 0;
-  color: #e0c18a;
+  color: #e6c58f;
+  font-family: Georgia,serif;
+  font-size: 26px;
+  letter-spacing: 5px;
 }
 
 .table-center p {
-  font-family: Georgia, serif;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 7px;
   margin: 5px 0;
-  color: #c5b18c;
+  color: #c7ae84;
+  font-family: Georgia,serif;
+  letter-spacing: 7px;
 }
 
 .table-divider {
   width: 45%;
   height: 1px;
-  margin: 9px 0;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 10px 0;
+  background: linear-gradient(90deg,transparent,#c7a66e,transparent);
 }
 
 .table-subtitle {
-  font-family: Georgia, serif;
-  font-size: 14px;
   color: var(--gold-light);
+  font-family: Georgia,serif;
+  font-size: 13px;
 }
 
-/* =====================================
-   PLAYERS
-   ===================================== */
+/* PLAYERS */
 
 #players {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
 .person {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
+  width: clamp(72px,18vw,104px);
   text-align: center;
-  width: clamp(64px, 17vw, 90px);
   font-size: 11px;
-  z-index: 3;
   pointer-events: auto;
 }
 
+/* BIGGER AVATARS */
+
 .seat {
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--gold);
-  border-radius: 50%;
+  width: clamp(48px,13vw,62px);
+  height: clamp(48px,13vw,62px);
+  margin: 0 auto 7px;
+
   display: grid;
   place-items: center;
-  margin: 0 auto 7px;
-  color: #e1c28d;
-  background: linear-gradient(145deg, #39303a, #17141b);
+
+  border-radius: 50%;
+  border: 2px solid #80694c;
+
+  color: #d9c49d;
+
+  background:
+    radial-gradient(circle at 35% 25%,#51434b,#17141b 75%);
+
   box-shadow:
-    0 3px 12px #0009,
-    inset 0 0 8px #c7a66e20;
+    0 5px 15px #000c,
+    inset 0 0 12px #000a;
 }
 
 .seat.host {
-  background: linear-gradient(145deg, #846438, #38291b);
-  color: #fff0cf;
   border-color: #e4c28a;
-  box-shadow: 0 0 15px #c7a66e45;
+  color: #fff0cf;
+  background: linear-gradient(145deg,#58432b,#211912);
+  box-shadow:
+    0 0 17px #c7a66e50,
+    inset 0 0 10px #000a;
 }
+
+/* NAMES */
 
 .name {
-  background: #100f14ed;
-  border: 1px solid #705438;
+  padding: 6px 5px;
+  color: #eee2cf;
+  background: #09090ef2;
+  border: 1px solid #665039;
   border-radius: 7px;
-  padding: 5px 6px;
-  color: #f5e8d2;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  box-shadow: 0 4px 10px #0009;
 }
 
-/* Role label shown during local test only */
+/* ROLE */
+
 .player-role {
   display: block;
-  margin: 4px auto 0;
-  padding: 3px 5px;
-  max-width: 90px;
+  margin: 4px auto;
+  padding: 4px;
+  max-width: 95px;
   color: var(--gold-light);
-  background: #100d13ed;
+  background: #09090ef2;
   border: 1px solid #80613a;
   border-radius: 6px;
   font-size: 10px;
-  font-weight: 700;
-  line-height: 1.5;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* Demo players */
+/* PLAYER STATES */
+
 .person.demo .seat {
   border-style: dashed;
-  border-color: #9b8b77;
-  color: #c9bba7;
-}
-
-.person.demo .name {
-  border-style: dashed;
-  color: #c9bba7;
 }
 
 .person.dead {
@@ -466,90 +398,64 @@ button:disabled {
 
 .person.active .seat {
   border: 2px solid #e6c27d;
-  box-shadow: 0 0 18px #e6c27d80;
+  box-shadow: 0 0 20px #e6c27d90;
 }
 
-/* =====================================
-   GAME CONTROLS
-   ===================================== */
-
-#phase {
-  text-align: center;
-  font-size: 23px;
-  color: var(--gold-light);
-  padding-bottom: 15px;
-  border-bottom: 1px solid #80613a45;
-}
-
-.panel:has(#phase) {
-  text-align: center;
-}
+/* GAME CONTROLS */
 
 #gameControls {
   text-align: center;
 }
 
-/* =====================================
-   FOOTER
-   ===================================== */
+#phase {
+  text-align: center;
+  color: var(--gold-light);
+}
+
+/* ROLE PANEL */
+
+.my-role-panel {
+  padding: 18px;
+  margin: 20px auto;
+  text-align: center;
+  background: #151118;
+  border: 1px solid #a98756;
+  border-radius: 15px;
+  box-shadow: 0 0 25px #c7a66e20;
+}
+
+.my-role-name {
+  color: var(--gold-light);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+/* FOOTER */
 
 footer {
-  margin-top: 45px;
-  padding: 25px 12px;
+  margin-top: 40px;
+  padding: 22px;
   text-align: center;
+  background: #09090e;
   border-top: 1px solid #80613a35;
-  background: #100d12;
+  color: #a18c6d;
 }
 
-footer p {
-  margin: 0;
-  color: #9f8a6d;
-  font-family: Georgia, serif;
-  letter-spacing: 2px;
-  font-size: 14px;
-}
+/* MOBILE */
 
-/* =====================================
-   MOBILE
-   ===================================== */
-
-@media (max-width: 600px) {
+@media(max-width:600px) {
   main {
-    width: calc(100% - 22px);
-    margin: 18px auto;
-  }
-
-  .header {
-    padding: 25px 12px 20px;
-  }
-
-  .panel {
-    padding: 17px;
-    border-radius: 14px;
-  }
-
-  .panel h2 {
-    font-size: 17px;
-  }
-
-  .panel button {
-    margin: 5px 2px;
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-
-  .game {
-    margin: 20px auto;
+    width: calc(100% - 18px);
   }
 
   .game-table {
-    height: clamp(350px, 100vw, 480px);
+    height: clamp(390px,110vw,490px);
     border-radius: 22px;
   }
 
   .table-surface {
-    width: 78%;
-    height: 62%;
+    width: 81%;
+    height: 63%;
     border-width: 8px;
   }
 
@@ -559,63 +465,44 @@ footer p {
   }
 
   .gun-icon {
-    width: 40px;
+    width: 48px;
   }
 
   .table-center h2 {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .table-center p {
     font-size: 13px;
   }
 
-  .table-subtitle {
-    font-size: 11px;
-  }
-
   .person {
-    width: 65px;
+    width: 70px;
     font-size: 10px;
   }
 
   .seat {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 
   .name {
-    padding: 4px 3px;
     font-size: 10px;
-  }
-
-  .player-role {
-    max-width: 65px;
-    font-size: 9px;
-    padding: 2px 3px;
-  }
-
-  #phase {
-    font-size: 20px;
+    padding: 5px 3px;
   }
 }
 
-@media (max-width: 360px) {
+@media(max-width:360px) {
   .game-table {
-    height: 340px;
+    height: 365px;
   }
 
   .person {
-    width: 59px;
+    width: 62px;
   }
 
   .seat {
-    width: 34px;
-    height: 34px;
-  }
-
-  .player-role {
-    max-width: 59px;
-    font-size: 8px;
+    width: 40px;
+    height: 40px;
   }
 }
