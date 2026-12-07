@@ -423,6 +423,7 @@ function resetLocalGame() {
   demoPlayerCounter = 0;
 
   const rolePanel = $("myRolePanel");
+
   if (rolePanel) {
     rolePanel.hidden = true;
     rolePanel.replaceChildren();
@@ -543,7 +544,7 @@ function addNineDemoPlayers() {
   }
 
   if (currentRoomState?.status !== "waiting") {
-    say("فقط در زمان انتظار امکان افزودن بازیکن وجود دارد.");
+    say("فقط در زمان انتظار امکان افزودن بازیکن آزمایشی وجود دارد.");
     return;
   }
 
@@ -1091,6 +1092,7 @@ async function loadMyRole(player) {
   }
 
   renderMyRole();
+  renderPlayers();
 }
 
 // RENDER PLAYERS
@@ -1120,7 +1122,7 @@ function renderPlayers() {
     const seat = document.createElement("div");
 
     seat.className = player.is_host ? "seat host" : "seat";
-    seat.textContent = index + 1;
+    seat.textContent = String(index + 1);
 
     const name = document.createElement("div");
 
@@ -1129,7 +1131,18 @@ function renderPlayers() {
 
     person.append(seat, name);
 
-    // هیچ نقش دیگری نمایش داده نمی‌شود.
+    const isMe =
+      !player.isDemo && player.user_id === userId;
+
+    if (isMe && myRole) {
+      const roleLabel = document.createElement("div");
+
+      roleLabel.className = "role-label";
+      roleLabel.textContent = myRole;
+
+      person.appendChild(roleLabel);
+      person.classList.add("my-seat");
+    }
 
     return person;
   });
